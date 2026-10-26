@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Grand Theft Animal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Cinzel:wght@700;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/pricedown.otf" as="font" type="font/otf" crossorigin>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- LOADING SCREEN (GTA IV Cinematic Mode) -->
+    <div id="loading-screen" class="screen-overlay active gta-loading-screen">
+      <!-- Fullscreen GTA Stage: Pure white canvas, 30% transparent BG, 100% opaque character -->
+      <div id="gta-stage" class="gta-stage">
+        <div id="gta-bg-layer" class="gta-layer gta-bg-layer" style="background-image: url('/loading/bg/1.jpg');"></div>
+        <div id="gta-ch-layer" class="gta-layer gta-ch-layer pos-right">
+          <img id="gta-ch-img" class="gta-ch-img" src="/loading/ch/karako.png" alt="Character Cutout" draggable="false" />
+        </div>
+        <div id="gta-fade-curtain" class="gta-fade-curtain"></div>
+      </div>
+
+      <!-- Top Status / Progress Bar & Progression Status Text -->
+      <div class="loading-bar-container gta-bar-container gta-top-status-bar">
+        <div id="loading-bar-fill" class="loading-bar-fill gta-bar-fill"></div>
+      </div>
+      <p id="loading-status-text" class="loading-text gta-status-text gta-top-status-text">Awakening the jungle spirits...</p>
+
+      <!-- Floating Audio Controls -->
+      <div class="screen-top-bar-floating">
+        <div class="audio-controls-group">
+          <button id="loading-music-btn" class="icon-btn audio-btn music-btn muted" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+          <button id="loading-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+        </div>
+        <div class="audio-hint-pill" id="loading-audio-hint">
+          <span class="hint-text" data-text="hud.audioHint">Click anywhere for sound</span>
+        </div>
+      </div>
+
+      <!-- GTA IV Style Top Title Badge -->
+      <div class="gta-title-badge">
+        <span class="gta-title-sub" data-text="loading.titleBadge.sub"></span>
+        <h1 class="gta-title-main" data-text="loading.titleBadge.main"></h1>
+        <span class="gta-title-tag" data-text="loading.titleBadge.tag"></span>
+      </div>
+
+      <!-- GTA IV Bottom Loading Controls -->
+      <div class="gta-bottom-hud">
+        <div class="gta-hud-inner">
+          <div class="instructions-preview gta-instructions">
+            <div class="tip-pill"><span class="key-tag">A</span> <span class="key-tag">D</span> / <span class="key-tag">←</span> <span class="key-tag">→</span> Lanes</div>
+            <div class="tip-pill"><span class="key-tag">W</span> / <span class="key-tag">↑</span> Jump</div>
+            <div class="tip-pill"><span class="key-tag">S</span> / <span class="key-tag">↓</span> Slide</div>
+          </div>
+
+          <div class="loading-action-slot gta-action-slot">
+            <button id="start-btn" class="btn btn-primary pulse-btn start-expedition-btn gta-start-btn" data-text="loading.startButton" draggable="false">START EXPEDITION</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hud-layer hidden">
+      <!-- Top Boss Health Bar -->
+      <div class="boss-health-container" id="boss-hud">
+        <div class="boss-badge">
+          <span class="boss-avatar" id="boss-avatar-icon">🐒</span>
+          <div class="boss-info">
+            <div class="boss-name-row">
+              <span class="boss-label" data-text="hud.bossBadge.label">TARGET</span>
+              <span class="boss-name" id="boss-name-text" data-text="hud.bossBadge.name">ANCIENT MONKEY</span>
+              <span id="boss-hp-text" class="boss-hp-text">100 / 100</span>
+            </div>
+            <div class="health-track">
+              <div id="boss-health-fill" class="health-fill" style="width: 100%;"></div>
+              <div id="boss-health-lag" class="health-fill-lag" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1v1 DUAL HUD BAR (Active only in 1v1 mode) -->
+      <div id="duel-hud-bar" class="duel-hud-bar hidden">
+        <!-- Player 1 Status Card (Left) -->
+        <div class="duel-player-card duel-p1-card">
+          <div class="duel-badge-pill p1-pill">
+            <span class="duel-p-tag">P1</span>
+            <span class="duel-p-name">GEORGE</span>
+          </div>
+          <div class="duel-hearts" id="p1-hearts-hud">
+            <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+          </div>
+          <div class="duel-score-row">
+            <span class="duel-score-label">DMG:</span>
+            <span id="p1-dmg-score" class="duel-score-val p1-dmg">0 HP</span>
+          </div>
+        </div>
+
+        <!-- Player 2 Status Card (Right) -->
+        <div class="duel-player-card duel-p2-card">
+          <div class="duel-badge-pill p2-pill">
+            <span class="duel-p-tag">P2</span>
+            <span class="duel-p-name">KARAKO</span>
+          </div>
+          <div class="duel-hearts" id="p2-hearts-hud">
+            <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+          </div>
+          <div class="duel-score-row">
+            <span class="duel-score-label">DMG:</span>
+            <span id="p2-dmg-score" class="duel-score-val p2-dmg">0 HP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split-screen Center Divider Line -->
+      <div id="split-screen-divider" class="split-screen-divider hidden"></div>
+
+      <!-- Top Stats Bar -->
+      <div class="stats-bar" id="standard-stats-bar">
+        <div class="stats-group-left">
+          <!-- Coins -->
+          <div class="stat-badge coins-badge">
+            <div class="coin-icon poker-chip-ui-icon" title="Chips">
+              <svg viewBox="0 0 36 36" width="24" height="24" class="chip-svg">
+                <circle cx="18" cy="18" r="17" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/>
+                <circle cx="18" cy="18" r="17" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3.2 5.6"/>
+                <circle cx="18" cy="18" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1"/>
+                <circle cx="18" cy="18" r="8.5" fill="#09090b"/>
+                <text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fbbf24" font-family="'Outfit', sans-serif">$</text>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label" data-text="hud.stats.coinsLabel">COINS</span>
+              <span id="coin-counter" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <!-- Distance / Score -->
+          <div class="stat-badge score-badge">
+            <div class="stat-content">
+              <span class="stat-label" data-text="hud.stats.distanceLabel">DISTANCE</span>
+              <span id="score-counter" class="stat-value">0m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audio Controls (Music & SFX) & Pause Button -->
+        <div class="audio-controls-group hud-top-controls">
+          <button id="hud-pause-btn" class="icon-btn hud-pause-btn" title="Pause Game (Esc)" aria-label="Pause Game" draggable="false">⏸️</button>
+          <button id="hud-music-btn" class="icon-btn audio-btn music-btn" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+          <button id="hud-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+        </div>
+      </div>
+
+      <!-- A · K · Q · J Royal Glyphs Card Deck (Levels 3+) -->
+      <div id="cards-hud" class="cards-hud hidden">
+        <div class="cards-header">
+          <span class="cards-header-icon">👑</span>
+          <span class="cards-header-title">ROYAL GLYPHS</span>
+        </div>
+        <div class="cards-slots-row">
+          <div id="card-slot-A" class="card-slot" data-letter="A">
+            <span class="card-slot-letter">A</span>
+            <span class="card-slot-suit">♠</span>
+          </div>
+          <div id="card-slot-K" class="card-slot" data-letter="K">
+            <span class="card-slot-letter">K</span>
+            <span class="card-slot-suit">♥</span>
+          </div>
+          <div id="card-slot-Q" class="card-slot" data-letter="Q">
+            <span class="card-slot-letter">Q</span>
+            <span class="card-slot-suit">♦</span>
+          </div>
+          <div id="card-slot-J" class="card-slot" data-letter="J">
+            <span class="card-slot-letter">J</span>
+            <span class="card-slot-suit">♣</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Powerups & Buffs Widget -->
+      <div class="buffs-container">
+        <!-- Fly Powerup Active -->
+        <div id="fly-buff" class="buff-pill hidden">
+          <span class="buff-icon">🪽</span>
+          <div class="buff-info">
+            <span class="buff-title" data-text="hud.buffs.flightTitle">FLIGHT MODE</span>
+            <div class="buff-bar-track">
+              <div id="fly-timer-fill" class="buff-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thunder Shield Active -->
+        <div id="shield-buff" class="buff-pill hidden">
+          <span class="buff-icon">🛡️</span>
+          <div class="buff-info">
+            <span class="buff-title">THUNDER SHIELD</span>
+            <div class="buff-bar-track">
+              <div id="shield-timer-fill" class="buff-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chrono Slow-Mo Active -->
+        <div id="slowmo-buff" class="buff-pill hidden">
+          <span class="buff-icon">⏳</span>
+          <div class="buff-info">
+            <span class="buff-title">TIME WARP</span>
+            <div class="buff-bar-track">
+              <div id="slowmo-timer-fill" class="buff-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gun Ammo / Burst Active -->
+        <div id="gun-buff" class="buff-pill hidden">
+          <span class="buff-icon">🔫</span>
+          <div class="buff-info">
+            <span class="buff-title" data-text="hud.buffs.blasterTitle">BLASTER BURST</span>
+            <span id="gun-status-text" class="buff-sub">FIRING AT TARGET!</span>
+          </div>
+        </div>
+
+        <!-- Heavy Rocket RPG Hit Active -->
+        <div id="rocket-buff" class="buff-pill hidden">
+          <span class="buff-icon">🚀</span>
+          <div class="buff-info">
+            <span class="buff-title">RPG ROCKET</span>
+            <span class="buff-sub">DIRECT HIT! -45 HP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combat Hit Feedback -->
+      <div id="hit-banner" class="hit-banner hidden">
+        <span class="hit-text">HIT! -15 HP</span>
+      </div>
+
+      <!-- Mobile Touch Controls Visual Indicators (On screen) -->
+      <div class="touch-zones" id="touch-controls">
+        <div class="touch-hint left-hint" data-text="hud.touchControls.left">‹ SWIPE LEFT</div>
+        <div class="touch-hint jump-hint" data-text="hud.touchControls.jump">▲ SWIPE UP TO JUMP</div>
+        <div class="touch-hint slide-hint" data-text="hud.touchControls.slide">▼ SWIPE DOWN TO SLIDE</div>
+        <div class="touch-hint right-hint" data-text="hud.touchControls.right">SWIPE RIGHT ›</div>
+      </div>
+    </div>
+
+    <!-- LOBBY SCREEN (Showcases 3D loby.glb character) -->
+    <div id="lobby-screen" class="lobby-layer hidden">
+      <!-- Top Lobby Bar -->
+      <div class="lobby-top-bar">
+        <div class="lobby-audio-wrapper">
+          <div class="audio-controls-group">
+            <button id="lobby-music-btn" class="icon-btn audio-btn music-btn muted" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+            <button id="lobby-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+          </div>
+          <div class="audio-hint-pill" id="lobby-audio-hint">
+            <span class="hint-text" data-text="hud.audioHint">Click anywhere for sound</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Left Hero Menu Panel -->
+      <div class="lobby-menu-panel">
+        <div class="lobby-title-block">
+          <span class="logo-sub" data-text="lobby.heroBlock.sub"></span>
+          <h1 class="lobby-title" data-html="lobby.heroBlock.titleHtml"></h1>
+          <span class="lobby-target-tag" data-html="lobby.heroBlock.targetTag"></span>
+        </div>
+
+        <div class="lobby-actions-group">
+          <button id="lobby-play-btn" class="btn btn-primary pulse-btn lobby-play-btn" data-text="lobby.buttons.playNow" draggable="false">▶ PLAY NOW</button>
+          <button id="lobby-1v1-btn" class="btn btn-primary lobby-1v1-btn" draggable="false">⚔️ 1v1 DUEL</button>
+          <button id="lobby-levels-btn" class="btn btn-secondary lobby-levels-btn" data-text="lobby.buttons.levels" draggable="false">🗺️ LEVELS</button>
+          <button id="lobby-tutorial-btn" class="btn btn-secondary lobby-tutorial-btn" draggable="false">📖 TUTORIAL</button>
+        </div>
+
+        <div class="character-badge-pill">
+          <span class="char-icon">🏃</span>
+          <div class="char-info">
+            <span class="char-name" data-text="lobby.characterBadge.name">TEMPLE RUNNER</span>
+            <span class="char-rank" data-text="lobby.characterBadge.stageRank">STAGE 1: CANOPY RUINS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Hero Speech Bubble -->
+      <div id="lobby-speech-bubble" class="speech-bubble-container hidden" title="לחץ לציטוט נוסף!">
+        <div class="speech-bubble">
+          <div class="speech-speaker-tag">
+            <span class="speaker-icon">💬</span>
+            <span class="speaker-name" data-text="lobby.speakerName">הרפתקן הג'ונגל</span>
+          </div>
+          <p id="lobby-speech-text" class="speech-text" dir="rtl"></p>
+          <div class="speech-tail"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Right Lobby Dock (Coins & Store) -->
+      <div class="lobby-bottom-bar">
+        <div class="lobby-dock-right">
+          <!-- Animal Collection near Chip Vault -->
+          <div id="lobby-animal-collection" class="animal-vault-collection" title="Your Animal Boss Trophies Collection">
+            <div class="animal-vault-header">
+              <span class="animal-vault-icon">🐾</span>
+              <span class="animal-vault-title">TROPHIES</span>
+            </div>
+            <div id="lobby-animal-badges" class="animal-vault-badges"></div>
+          </div>
+
+          <div class="stat-badge coins-badge lobby-coins-badge">
+            <div class="coin-icon poker-chip-ui-icon" title="Chips">
+              <svg viewBox="0 0 36 36" width="24" height="24" class="chip-svg">
+                <circle cx="18" cy="18" r="17" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/>
+                <circle cx="18" cy="18" r="17" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3.2 5.6"/>
+                <circle cx="18" cy="18" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1"/>
+                <circle cx="18" cy="18" r="8.5" fill="#09090b"/>
+                <text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fbbf24" font-family="'Outfit', sans-serif">$</text>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label" data-text="hud.stats.goldVaultLabel">GOLD VAULT</span>
+              <span id="lobby-coin-counter" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <button id="lobby-poker-btn" class="lobby-poker-btn" title="Texas Hold'em Poker Table" aria-label="Poker Table" draggable="false">
+            <span class="poker-btn-icon">🃏</span>
+            <div class="poker-btn-label-group">
+              <span class="poker-label" data-text="lobby.buttons.pokerTable">POKER TABLE</span>
+              <span class="poker-sub-label">TEXAS HOLD'EM</span>
+            </div>
+            <span id="poker-btn-badge" class="poker-badge-tag">PLAY</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVELS MODAL -->
+    <div id="levels-modal" class="screen-overlay hidden">
+      <div class="ancient-card levels-card">
+        <div class="levels-header">
+          <div>
+            <span class="logo-sub" data-text="levelsModal.header.sub">EXPEDITION MAP</span>
+            <h2 class="result-title" data-text="levelsModal.header.title">SELECT STAGE</h2>
+          </div>
+          <div class="levels-header-actions">
+            <div class="audio-controls-group">
+              <button id="levels-music-btn" class="icon-btn audio-btn music-btn" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+              <button id="levels-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+            </div>
+            <button id="close-levels-btn" class="icon-btn close-modal-btn" draggable="false">✕</button>
+          </div>
+        </div>
+
+        <div class="levels-grid">
+          <!-- Dynamically populated from GAME_STRINGS.levelsModal.stages -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TUTORIAL & SURVIVAL GUIDE MODAL -->
+    <div id="tutorial-modal" class="screen-overlay tutorial-overlay hidden">
+      <div class="ancient-card tutorial-card">
+        <!-- Top Tutorial Header -->
+        <div class="tutorial-header">
+          <div class="tutorial-header-text">
+            <span class="logo-sub tutorial-sub" data-text="tutorial.header.sub">SURVIVAL TRAINING & FIELD GUIDE</span>
+            <h2 class="result-title tutorial-title" data-text="tutorial.header.title">HOW TO PLAY & SURVIVE</h2>
+          </div>
+          <div class="tutorial-header-actions">
+            <button id="tutorial-close-btn" class="icon-btn close-modal-btn tutorial-close-btn" title="Close Guide (Esc)" aria-label="Close Tutorial" draggable="false">✕</button>
+          </div>
+        </div>
+
+        <!-- DEVELOPER PLACEHOLDER: GAME OBJECTIVE BLOCK -->
+        <!-- Edit the text below or in src/config/gameStrings.js (tutorial.objective.placeholder) -->
+        <div id="tutorial-objective-block" class="tutorial-objective-card">
+          <div class="objective-header-row">
+            <span class="objective-badge">🎯 MISSION OBJECTIVE</span>
+            <span class="objective-dev-note">DEVELOPER PLACEHOLDER</span>
+          </div>
+          <p id="tutorial-objective-text" class="objective-text">
+            [GAME OBJECTIVE PLACEHOLDER: Chase down runaway animal bosses across treacherous 3D ruins, collect high-stakes casino chips to expand your permanent bankroll, dodge lethal temple obstacles, and defeat each boss to unlock all 6 expedition stages!]
+          </p>
+        </div>
+
+        <!-- Tab Navigation Buttons -->
+        <div class="tutorial-nav-tabs">
+          <button id="tut-tab-btn-controls" class="tut-tab-btn active" data-tab="controls">
+            <span class="tab-icon">🏃</span>
+            <span class="tab-label">LIVE CONTROLS</span>
+            <span class="tab-pill">FACING YOU</span>
+          </button>
+          <button id="tut-tab-btn-abilities" class="tut-tab-btn" data-tab="abilities">
+            <span class="tab-icon">⚡</span>
+            <span class="tab-label">SPECIAL ABILITIES</span>
+            <span class="tab-pill">3D SPINNER</span>
+          </button>
+          <button id="tut-tab-btn-obstacles" class="tut-tab-btn" data-tab="obstacles">
+            <span class="tab-icon">⚠️</span>
+            <span class="tab-label">OBSTACLES & HAZARDS</span>
+            <span class="tab-pill">3D SPINNER</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Live Controls Practice (Character facing player) -->
+        <div id="tut-tab-content-controls" class="tut-tab-pane active">
+          <div class="tut-split-container">
+            <!-- 3D Facing-Camera Arena Viewport -->
+            <div class="tut-viewport-box">
+              <div class="tut-viewport-header">
+                <span class="view-tag">3D INTERACTIVE DOJO</span>
+                <span class="view-sub">CHARACTER FACING CAMERA</span>
+              </div>
+              <div class="tut-canvas-wrapper">
+                <canvas id="tut-runner-canvas"></canvas>
+                <div id="tut-feedback-badge" class="tut-feedback-badge">🏃 RUNNING FORWARD</div>
+              </div>
+              <!-- On-Screen Interactive Action Buttons -->
+              <div class="tut-control-pad">
+                <button id="tut-ctrl-left" class="tut-ctrl-btn" title="Dodge Left">
+                  <span class="tut-key">A / ←</span>
+                  <span class="tut-action-label">⬅️ LEFT</span>
+                </button>
+                <button id="tut-ctrl-jump" class="tut-ctrl-btn tut-ctrl-jump" title="Jump Up">
+                  <span class="tut-key">W / ↑ / SPACE</span>
+                  <span class="tut-action-label">⬆️ JUMP</span>
+                </button>
+                <button id="tut-ctrl-slide" class="tut-ctrl-btn tut-ctrl-slide" title="Slide Down">
+                  <span class="tut-key">S / ↓</span>
+                  <span class="tut-action-label">⬇️ SLIDE</span>
+                </button>
+                <button id="tut-ctrl-right" class="tut-ctrl-btn" title="Dodge Right">
+                  <span class="tut-key">D / →</span>
+                  <span class="tut-action-label">➡️ RIGHT</span>
+                </button>
+              </div>
+              <div class="tut-pad-hint">💡 Press W, A, S, D, Arrow Keys, or tap the buttons above while reading!</div>
+            </div>
+
+            <!-- Controls Explanation Cards -->
+            <div class="tut-info-panel">
+              <h3 class="tut-panel-title">SURVIVAL MOVE SET</h3>
+              
+              <div class="move-card move-jump">
+                <div class="move-card-header">
+                  <span class="move-icon">⬆️</span>
+                  <div class="move-meta">
+                    <span class="move-name">JUMP</span>
+                    <span class="move-keys">W &bull; UP ARROW &bull; SPACE &bull; SWIPE UP</span>
+                  </div>
+                  <span class="move-target-badge badge-jump">CLEARS LOW LOGS</span>
+                </div>
+                <p class="move-desc">Vault high into the air. Essential for leaping over fallen jungle tree trunks, desert driftwood, and reaching high airborne casino chips.</p>
+              </div>
+
+              <div class="move-card move-slide">
+                <div class="move-card-header">
+                  <span class="move-icon">⬇️</span>
+                  <div class="move-meta">
+                    <span class="move-name">SLIDE</span>
+                    <span class="move-keys">S &bull; DOWN ARROW &bull; SWIPE DOWN</span>
+                  </div>
+                  <span class="move-target-badge badge-slide">CLEARS HIGH ARCHES</span>
+                </div>
+                <p class="move-desc">Drop into a low sliding posture. Required to slide safely underneath heavy stone archways with spiked hanging vines. Can also be triggered mid-jump to force a rapid ground drop!</p>
+              </div>
+
+              <div class="move-card move-lanes">
+                <div class="move-card-header">
+                  <span class="move-icon">↔️</span>
+                  <div class="move-meta">
+                    <span class="move-name">LANE DODGING</span>
+                    <span class="move-keys">A / D &bull; LEFT / RIGHT &bull; SWIPE</span>
+                  </div>
+                  <span class="move-target-badge badge-lane">DODGES TOTEMS</span>
+                </div>
+                <p class="move-desc">Quickly shift between the 3 track lanes (Left, Center, Right). Full-height stone idols cannot be jumped or slid under—you must dodge to an open lane!</p>
+              </div>
+
+              <div class="move-card move-combat">
+                <div class="move-card-header">
+                  <span class="move-icon">🎯</span>
+                  <div class="move-meta">
+                    <span class="move-name">AUTO-TARGET COMBAT</span>
+                    <span class="move-keys">AUTOMATIC FIRING</span>
+                  </div>
+                  <span class="move-target-badge badge-combat">DAMAGES BOSS</span>
+                </div>
+                <p class="move-desc">When Blaster Guns or RPG Rockets are collected, the hero automatically aims and pelts the runaway animal boss ahead. Whittle its HP bar to zero to capture the stage!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Special Abilities & Powerups (3D Turntable Spinner) -->
+        <div id="tut-tab-content-abilities" class="tut-tab-pane hidden">
+          <div class="tut-split-container">
+            <!-- 3D Turntable Viewport -->
+            <div class="tut-viewport-box">
+              <div class="tut-viewport-header">
+                <span class="view-tag" id="tut-turntable-tag">3D MODEL INSPECTOR</span>
+                <span class="view-sub">DRAG OR SWIPE TO ROTATE 360°</span>
+              </div>
+              <div class="tut-canvas-wrapper turntable-wrapper">
+                <canvas id="tut-turntable-canvas"></canvas>
+                <div class="turntable-overlay-info">
+                  <span id="turntable-model-name" class="turntable-title">FLIGHT MODE</span>
+                  <span id="turntable-model-sub" class="turntable-sub">🦅 POWERUP TOKEN</span>
+                </div>
+              </div>
+              <div class="turntable-controls-row">
+                <button id="tut-spin-toggle" class="btn-micro" title="Toggle Auto-Spin">🔄 AUTO-SPIN: ON</button>
+                <span class="turntable-drag-hint">🖱️ Drag mouse or swipe to inspect in 3D</span>
+              </div>
+            </div>
+
+            <!-- Abilities Grid & Detail View -->
+            <div class="tut-info-panel">
+              <h3 class="tut-panel-title">SPECIAL ABILITIES & POWERUPS</h3>
+              <p class="tut-panel-subtitle">Click any token to inspect its spinning 3D model and tactical mechanics:</p>
+              <div id="tut-abilities-grid" class="tut-catalog-grid">
+                <!-- Injected via JavaScript with all 9 special abilities -->
+              </div>
+              <!-- Selected Detail Card -->
+              <div id="tut-ability-detail-card" class="tut-detail-card">
+                <!-- Dynamically filled -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Obstacles & Hazards (3D Turntable Spinner) -->
+        <div id="tut-tab-content-obstacles" class="tut-tab-pane hidden">
+          <div class="tut-split-container">
+            <!-- 3D Turntable Viewport for Obstacles -->
+            <div class="tut-viewport-box">
+              <div class="tut-viewport-header">
+                <span class="view-tag">HAZARD INSPECTOR</span>
+                <span class="view-sub">DRAG OR SWIPE TO ROTATE 360°</span>
+              </div>
+              <div class="tut-canvas-wrapper turntable-wrapper">
+                <canvas id="tut-obstacle-canvas"></canvas>
+                <div class="turntable-overlay-info">
+                  <span id="turntable-obstacle-name" class="turntable-title">FALLEN JUNGLE TRUNK</span>
+                  <span id="turntable-obstacle-sub" class="turntable-sub">🪵 LOW HURDLE</span>
+                </div>
+              </div>
+              <div class="turntable-controls-row">
+                <button id="tut-obs-spin-toggle" class="btn-micro" title="Toggle Auto-Spin">🔄 AUTO-SPIN: ON</button>
+                <span class="turntable-drag-hint">🖱️ Drag mouse or swipe to inspect in 3D</span>
+              </div>
+            </div>
+
+            <!-- Obstacles Catalog & Counter Tactics -->
+            <div class="tut-info-panel">
+              <h3 class="tut-panel-title">TEMPLE HAZARDS & COUNTERS</h3>
+              <p class="tut-panel-subtitle">Select an obstacle to inspect its 3D model and counter-action:</p>
+              <div id="tut-obstacles-grid" class="tut-catalog-grid obstacles-grid">
+                <!-- Injected via JavaScript with 3 Obstacles -->
+              </div>
+              <!-- Selected Obstacle Detail Card -->
+              <div id="tut-obstacle-detail-card" class="tut-detail-card">
+                <!-- Dynamically filled -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- POKER MATCHMAKER & TABLE SELECTION MODAL -->
+    <div id="poker-matchmaker-modal" class="screen-overlay hidden">
+      <div class="ancient-card poker-match-card">
+        <!-- Top Header -->
+        <div class="poker-match-header">
+          <div>
+            <span class="logo-sub">HIGH STAKES SYNDICATE</span>
+            <h2 class="result-title">SELECT POKER TABLE</h2>
+          </div>
+          <div class="modal-close-group">
+            <button id="close-poker-match-btn" class="icon-btn close-modal-btn" title="Close (Esc)" draggable="false">✕</button>
+          </div>
+        </div>
+
+        <!-- Bankroll & Trophy Overview Bar -->
+        <div class="poker-bankroll-ribbon">
+          <div class="bankroll-stat-box">
+            <span class="bankroll-label">CASH CHIPS</span>
+            <span class="bankroll-value cash-val">$<span id="poker-user-cash">0</span></span>
+          </div>
+          <div class="bankroll-stat-box net-worth-box">
+            <span class="bankroll-label">TOTAL NET WORTH</span>
+            <span class="bankroll-value net-worth-val">$<span id="poker-user-networth">0</span></span>
+          </div>
+          <!-- Animal Trophies Shelf -->
+          <div class="trophies-shelf-box">
+            <span class="bankroll-label">BOSS ANIMAL TROPHIES</span>
+            <div id="poker-trophy-shelf" class="trophy-icons-shelf">
+              <!-- Dynamically populated 6 animal trophies with count badges & chip values -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tables Grid (4 Tiers) -->
+        <div id="poker-tables-grid" class="poker-tables-grid">
+          <!-- Rookie Turf, Enforcer Lounge, Boss Penthouse, Syndicate Titan -->
+        </div>
+
+        <!-- Table Buy-in & Animal Wager Drawer -->
+        <div class="poker-wager-drawer">
+          <div class="drawer-col cash-buyin-col">
+            <div class="drawer-header-row">
+              <span class="drawer-title">CASH BUY-IN</span>
+              <span class="drawer-value-tag">$<span id="poker-selected-cash-val">100</span></span>
+            </div>
+            <input type="range" id="poker-cash-slider" min="50" max="200" step="10" value="100" class="poker-slider" />
+            <div class="slider-limits-row">
+              <span id="poker-slider-min">$50</span>
+              <span id="poker-slider-max">$200</span>
+            </div>
+          </div>
+
+          <div class="drawer-col animal-wager-col">
+            <div class="drawer-header-row">
+              <span class="drawer-title">PLEDGE ANIMAL CHIPS</span>
+              <span class="drawer-value-tag animal-tag">+$<span id="poker-pledged-val">0</span></span>
+            </div>
+            <div id="poker-pledge-list" class="animal-pledge-list">
+              <!-- Dynamically rendered animal toggle buttons with + / - and values -->
+            </div>
+          </div>
+
+          <div class="drawer-cta-col">
+            <div class="starting-stack-box">
+              <span class="stack-label">STARTING TABLE STACK</span>
+              <span class="stack-number">$<span id="poker-total-start-stack">100</span></span>
+            </div>
+            <button id="poker-enter-table-btn" class="poker-enter-table-btn" draggable="false">
+              <span>ENTER TABLE</span>
+              <span class="btn-arrow">▶</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPTY BANKROLL ALERT MODAL -->
+    <div id="empty-bankroll-modal" class="screen-overlay hidden">
+      <div class="ancient-card empty-bankroll-card">
+        <div class="empty-bankroll-icon">💸</div>
+        <h2 class="empty-bankroll-title">EMPTY POCKETS!</h2>
+        <p class="empty-bankroll-msg">
+          You have no cash chips or stolen animal trophies to bet. Infiltrate the safari, evade Neta, and snatch animals to bet at the poker tables!
+        </p>
+        <div class="empty-bankroll-actions">
+          <button id="empty-bankroll-play-btn" class="menu-btn primary-btn" draggable="false">
+            <span>RUN & COLLECT CHIPS</span>
+            <span class="btn-arrow">▶</span>
+          </button>
+          <button id="empty-bankroll-close-btn" class="menu-btn secondary-btn" draggable="false">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MENU MODAL -->
+    <div id="pause-modal" class="screen-overlay pause-overlay hidden">
+      <div class="ancient-card pause-card">
+        <!-- Top Pause Header -->
+        <div class="pause-header">
+          <div class="pause-header-text">
+            <span class="logo-sub pause-sub" data-text="pause.sub">EXPEDITION PAUSED</span>
+            <h2 class="pause-title" data-text="pause.title">GAME PAUSED</h2>
+          </div>
+          <div class="pause-header-actions">
+            <div class="audio-controls-group">
+              <button id="pause-music-btn" class="icon-btn audio-btn music-btn" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+              <button id="pause-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+            </div>
+            <button id="pause-close-btn" class="icon-btn close-modal-btn pause-close-btn" title="Resume Game (Esc)" aria-label="Close Pause Menu" draggable="false">✕</button>
+          </div>
+        </div>
+
+        <!-- Current Expedition Stats Ribbon -->
+        <div class="pause-stats-bar">
+          <div class="pause-stat-item">
+            <span class="pause-stat-label" data-text="pause.stats.stage">STAGE</span>
+            <span id="pause-stage-text" class="pause-stat-value">STAGE 1</span>
+          </div>
+          <div class="pause-stat-divider"></div>
+          <div class="pause-stat-item">
+            <span class="pause-stat-label" data-text="pause.stats.distance">DISTANCE</span>
+            <span id="pause-distance-text" class="pause-stat-value">0m</span>
+          </div>
+          <div class="pause-stat-divider"></div>
+          <div class="pause-stat-item">
+            <span class="pause-stat-label" data-text="pause.stats.coins">COINS</span>
+            <span id="pause-coins-text" class="pause-stat-value gold-stat">🟡 0</span>
+          </div>
+        </div>
+
+        <!-- Pause Action Buttons: Continue, Lobby, Retry, Tutorial -->
+        <div class="pause-actions-group">
+          <button id="pause-continue-btn" class="btn btn-primary pulse-btn pause-action-btn pause-continue-btn" draggable="false">
+            <span class="btn-icon">▶</span>
+            <span class="btn-label" data-text="pause.buttons.continue">CONTINUE</span>
+            <span class="btn-kbd-hint">ESC</span>
+          </button>
+          <button id="pause-tutorial-btn" class="btn btn-secondary pause-action-btn pause-tutorial-btn" draggable="false">
+            <span class="btn-icon">📖</span>
+            <span class="btn-label">TUTORIAL</span>
+          </button>
+          <button id="pause-retry-btn" class="btn btn-secondary pause-action-btn pause-retry-btn" draggable="false">
+            <span class="btn-icon">↻</span>
+            <span class="btn-label" data-text="pause.buttons.retry">RETRY</span>
+          </button>
+          <button id="pause-lobby-btn" class="btn btn-secondary pause-action-btn pause-lobby-btn" draggable="false">
+            <span class="btn-icon">🏛️</span>
+            <span class="btn-label" data-text="pause.buttons.lobby">LOBBY</span>
+          </button>
+        </div>
+
+        <!-- Resume Keyboard Shortcut Hint -->
+        <div class="pause-footer-hint">
+          <span data-text="pause.hint">Press <kbd class="key-tag">ESC</kbd> anytime to resume expedition</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN (Showcases 3D defeat.glb character) -->
+    <div id="game-over-screen" class="result-layer hidden">
+      <!-- Top Result Bar -->
+      <div class="result-top-bar">
+        <div class="audio-controls-group">
+          <button id="game-over-music-btn" class="icon-btn audio-btn music-btn" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+          <button id="game-over-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+        </div>
+      </div>
+
+      <!-- Left Defeat Menu Panel (Lobby Theme) -->
+      <div class="result-panel defeat-panel">
+        <div class="result-title-block">
+          <span class="logo-sub danger-sub" data-text="gameOver.sub">EXPEDITION FAILED</span>
+          <h1 class="result-hero-title danger-glow" data-html="gameOver.titleHtml">LOST IN THE<br>JUNGLE</h1>
+          <span id="game-over-reason" class="result-status-tag danger-tag" data-text="gameOver.defaultReason">⚠️ You hit an ancient temple obstacle!</span>
+        </div>
+
+        <div class="result-stats-grid">
+          <div class="result-stat-box">
+            <span class="result-stat-label" data-text="gameOver.stats.distance">DISTANCE</span>
+            <span id="final-distance" class="result-stat-num">0m</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="result-stat-label" data-text="gameOver.stats.coins">COINS</span>
+            <span id="final-coins" class="result-stat-num">0</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="result-stat-label" data-text="gameOver.stats.monkeyHp">MONKEY HP</span>
+            <span id="final-monkey-hp" class="result-stat-num danger-text">100%</span>
+          </div>
+        </div>
+
+        <div class="result-actions-group">
+          <button id="retry-btn" class="btn btn-primary pulse-btn result-action-btn" data-text="gameOver.buttons.retry" draggable="false">↻ TRY AGAIN</button>
+          <button id="game-over-lobby-btn" class="btn btn-secondary result-secondary-btn" data-text="gameOver.buttons.lobby" draggable="false">🏛️ LOBBY</button>
+        </div>
+
+        <div class="character-badge-pill defeat-pill">
+          <span class="char-icon">🥀</span>
+          <div class="char-info">
+            <span class="char-name" data-text="gameOver.badge.name">DEFEATED RUNNER</span>
+            <span class="char-rank" data-text="gameOver.badge.rank">FALLEN IN THE RUINS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Defeat Speech Bubble -->
+      <div id="game-over-speech-bubble" class="speech-bubble-container defeat-bubble hidden">
+        <div class="speech-bubble">
+          <div class="speech-speaker-tag danger-tag-mini">
+            <span class="speaker-icon">🥀</span>
+            <span class="speaker-name" data-text="gameOver.speakerName">תגובת השורד</span>
+          </div>
+          <p id="game-over-speech-text" class="speech-text" dir="rtl"></p>
+          <div class="speech-tail"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Right Dock (Chip Vault & Poker Table) -->
+      <div class="lobby-bottom-bar">
+        <div class="lobby-dock-right">
+          <!-- Animal Collection near Chip Vault -->
+          <div id="game-over-animal-collection" class="animal-vault-collection" title="Your Animal Boss Trophies Collection">
+            <div class="animal-vault-header">
+              <span class="animal-vault-icon">🐾</span>
+              <span class="animal-vault-title">TROPHIES</span>
+            </div>
+            <div id="game-over-animal-badges" class="animal-vault-badges"></div>
+          </div>
+
+          <div class="stat-badge coins-badge lobby-coins-badge">
+            <div class="coin-icon poker-chip-ui-icon" title="Chips">
+              <svg viewBox="0 0 36 36" width="24" height="24" class="chip-svg">
+                <circle cx="18" cy="18" r="17" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/>
+                <circle cx="18" cy="18" r="17" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3.2 5.6"/>
+                <circle cx="18" cy="18" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1"/>
+                <circle cx="18" cy="18" r="8.5" fill="#09090b"/>
+                <text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fbbf24" font-family="'Outfit', sans-serif">$</text>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label" data-text="hud.stats.goldVaultLabel">CHIP VAULT</span>
+              <span id="game-over-coin-counter" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <button id="game-over-poker-btn" class="lobby-poker-btn" title="Texas Hold'em Poker Table" aria-label="Poker Table" draggable="false">
+            <span class="poker-btn-icon">🃏</span>
+            <div class="poker-btn-label-group">
+              <span class="poker-label" data-text="lobby.buttons.pokerTable">POKER TABLE</span>
+              <span class="poker-sub-label">TEXAS HOLD'EM</span>
+            </div>
+            <span id="game-over-poker-btn-badge" class="poker-badge-tag">PLAY</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY SCREEN (Showcases 3D win.glb character) -->
+    <div id="victory-screen" class="result-layer hidden">
+      <!-- Top Result Bar -->
+      <div class="result-top-bar">
+        <div class="audio-controls-group">
+          <button id="victory-music-btn" class="icon-btn audio-btn music-btn" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+          <button id="victory-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+        </div>
+      </div>
+
+      <!-- Left Victory Menu Panel (Lobby Theme) -->
+      <div class="result-panel victory-panel">
+        <div class="result-title-block">
+          <span class="logo-sub success-sub" id="victory-sub-text" data-text="victory.sub">TEMPLE VICTORY</span>
+          <h1 class="result-hero-title victory-glow" id="victory-title-text" data-html="victory.titleHtml">MONKEY<br>CAPTURED!</h1>
+          <span class="result-status-tag success-tag" id="victory-status-tag" data-text="victory.statusTag">🎯 Sacred idol recovered from the thief monkey!</span>
+        </div>
+
+        <div class="result-stats-grid">
+          <div class="result-stat-box">
+            <span class="result-stat-label" data-text="victory.stats.distance">DISTANCE</span>
+            <span id="victory-distance" class="result-stat-num">0m</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="result-stat-label" data-text="victory.stats.coins">COINS</span>
+            <span id="victory-coins" class="result-stat-num">0</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="result-stat-label" data-text="victory.stats.targetStatus">TARGET STATUS</span>
+            <span class="result-stat-num success-text" data-text="victory.stats.capturedValue">CAPTURED</span>
+          </div>
+        </div>
+
+        <div class="result-actions-group">
+          <button id="victory-next-btn" class="btn btn-primary pulse-btn result-action-btn" draggable="false">NEXT STAGE ▶</button>
+          <button id="play-again-btn" class="btn btn-secondary result-action-btn" data-text="victory.buttons.playAgain" draggable="false">↻ REPLAY</button>
+          <button id="victory-lobby-btn" class="btn btn-secondary result-secondary-btn" data-text="victory.buttons.lobby" draggable="false">🏛️ LOBBY</button>
+        </div>
+
+        <div class="character-badge-pill victory-pill">
+          <span class="char-icon">👑</span>
+          <div class="char-info">
+            <span class="char-name" data-text="victory.badge.name">EXPEDITION CHAMPION</span>
+            <span class="char-rank" data-text="victory.badge.rank">IDOL SECURED & RESTORED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Victory Speech Bubble -->
+      <div id="victory-speech-bubble" class="speech-bubble-container victory-bubble hidden">
+        <div class="speech-bubble">
+          <div class="speech-speaker-tag success-tag-mini">
+            <span class="speaker-icon">🏆</span>
+            <span class="speaker-name" data-text="victory.speakerName">תגובת האלוף</span>
+          </div>
+          <p id="victory-speech-text" class="speech-text" dir="rtl"></p>
+          <div class="speech-tail"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Right Dock (Chip Vault & Poker Table) -->
+      <div class="lobby-bottom-bar">
+        <div class="lobby-dock-right">
+          <!-- Animal Collection near Chip Vault -->
+          <div id="victory-animal-collection" class="animal-vault-collection" title="Your Animal Boss Trophies Collection">
+            <div class="animal-vault-header">
+              <span class="animal-vault-icon">🐾</span>
+              <span class="animal-vault-title">TROPHIES</span>
+            </div>
+            <div id="victory-animal-badges" class="animal-vault-badges"></div>
+          </div>
+
+          <div class="stat-badge coins-badge lobby-coins-badge">
+            <div class="coin-icon poker-chip-ui-icon" title="Chips">
+              <svg viewBox="0 0 36 36" width="24" height="24" class="chip-svg">
+                <circle cx="18" cy="18" r="17" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/>
+                <circle cx="18" cy="18" r="17" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3.2 5.6"/>
+                <circle cx="18" cy="18" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1"/>
+                <circle cx="18" cy="18" r="8.5" fill="#09090b"/>
+                <text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fbbf24" font-family="'Outfit', sans-serif">$</text>
+              </svg>
+            </div>
+            <div class="stat-content">
+              <span class="stat-label" data-text="hud.stats.goldVaultLabel">CHIP VAULT</span>
+              <span id="victory-coin-counter" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <button id="victory-poker-btn" class="lobby-poker-btn" title="Texas Hold'em Poker Table" aria-label="Poker Table" draggable="false">
+            <span class="poker-btn-icon">🃏</span>
+            <div class="poker-btn-label-group">
+              <span class="poker-label" data-text="lobby.buttons.pokerTable">POKER TABLE</span>
+              <span class="poker-sub-label">TEXAS HOLD'EM</span>
+            </div>
+            <span id="victory-poker-btn-badge" class="poker-badge-tag">PLAY</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1v1 DUEL VICTORY / RESULT MODAL -->
+    <div id="duel-result-modal" class="screen-overlay duel-result-overlay hidden">
+      <div class="ancient-card duel-result-card">
+        <div class="duel-result-header">
+          <div class="duel-trophy-icon" id="duel-winner-trophy">👑</div>
+          <span class="logo-sub duel-sub" id="duel-result-sub">DUEL DECIDED</span>
+          <h2 class="result-title duel-title" id="duel-result-title">PLAYER 1 WINS!</h2>
+          <span class="result-status-tag success-tag" id="duel-result-reason">🎯 Fatal Knockdown Blow to the Animal!</span>
+        </div>
+
+        <div class="duel-stats-summary">
+          <div class="duel-stat-col p1-stat-col">
+            <div class="p-header p1-header">🔵 GEORGE</div>
+            <div class="stat-big" id="duel-stat-p1-dmg">0 HP</div>
+            <div class="stat-sub" id="duel-stat-p1-status">SURVIVED</div>
+          </div>
+          <div class="duel-vs-badge">VS</div>
+          <div class="duel-stat-col p2-stat-col">
+            <div class="p-header p2-header">🔴 KARAKO</div>
+            <div class="stat-big" id="duel-stat-p2-dmg">0 HP</div>
+            <div class="stat-sub" id="duel-stat-p2-status">SURVIVED</div>
+          </div>
+        </div>
+
+        <div class="duel-actions-group">
+          <button id="duel-rematch-btn" class="btn btn-primary pulse-btn" draggable="false">⚔️ REMATCH</button>
+          <button id="duel-lobby-btn" class="btn btn-secondary" draggable="false">🏛️ LOBBY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1v1 DUEL SETUP SCREEN -->
+    <div id="duel-setup-modal" class="screen-overlay duel-setup-overlay hidden">
+      <div class="ancient-card duel-setup-card">
+        <!-- Top Duel Header -->
+        <div class="duel-setup-header">
+          <div class="duel-title-wrap">
+            <span class="logo-sub duel-sub">⚔️ HEAD-TO-HEAD SPLIT-SCREEN</span>
+            <h2 class="result-title duel-main-title">1v1 DUEL ARENA</h2>
+          </div>
+          <div class="duel-header-right">
+            <div class="audio-controls-group">
+              <button id="duel-music-btn" class="icon-btn audio-btn music-btn" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+              <button id="duel-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+            </div>
+            <button id="close-duel-setup-btn" class="icon-btn close-modal-btn" title="Back to Lobby (Esc)">✕</button>
+          </div>
+        </div>
+
+        <!-- DUEL OBJECTIVE BANNER -->
+        <div class="duel-objective-banner">
+          <div class="duel-obj-icon">🎯</div>
+          <div class="duel-obj-content">
+            <div class="duel-obj-title">DUEL MISSION OBJECTIVE & RULES</div>
+            <div class="duel-obj-desc">
+              <span class="duel-obj-line">SURVIVE LONGER THAN YOUR OPPONENT</span>
+              <span class="duel-obj-line"><span class="duel-or-pill">OR</span> SEDATE THE RUNAWAY ANIMAL FIRST!</span>
+            </div>
+            <div class="duel-rules-row">
+              <span class="rule-chip">❤️ 3 Hearts Per Player</span>
+              <span class="rule-chip">🔫 Blasters & RPGs Attack Boss</span>
+              <span class="rule-chip">💀 0 Hearts = Instant Wipeout</span>
+              <span class="rule-chip">⚡ Rival Hits Steal Lead</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 PLAYERS SHOWCASE & CONTROLS -->
+        <div class="duel-players-showcase-row">
+          <!-- Player 1 Card (Blue Hunter) -->
+          <div class="duel-player-setup-card p1-setup-card">
+            <div class="player-setup-badge p1-badge">
+              <span class="player-setup-icon">🔵</span>
+              <div class="player-setup-meta">
+                <span class="player-setup-tag">PLAYER 1</span>
+                <span class="player-setup-name">GEORGE</span>
+              </div>
+            </div>
+            <div class="player-keys-grid">
+              <div class="key-control-row">
+                <div class="keys-pill"><span class="key-tag">A</span> <span class="key-tag">D</span></div>
+                <span class="key-action-label">LANES</span>
+              </div>
+              <div class="key-control-row">
+                <div class="keys-pill"><span class="key-tag">W</span> <span class="key-tag">SPACE</span></div>
+                <span class="key-action-label">JUMP</span>
+              </div>
+              <div class="key-control-row">
+                <div class="keys-pill"><span class="key-tag">S</span></div>
+                <span class="key-action-label">SLIDE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- VS Emblem -->
+          <div class="duel-vs-emblem">
+            <span class="vs-text">VS</span>
+          </div>
+
+          <!-- Player 2 Card (Red Hunter) -->
+          <div class="duel-player-setup-card p2-setup-card">
+            <div class="player-setup-badge p2-badge">
+              <span class="player-setup-icon">🔴</span>
+              <div class="player-setup-meta">
+                <span class="player-setup-tag">PLAYER 2</span>
+                <span class="player-setup-name">KARAKO</span>
+              </div>
+            </div>
+            <div class="player-keys-grid">
+              <div class="key-control-row">
+                <div class="keys-pill"><span class="key-tag">←</span> <span class="key-tag">→</span></div>
+                <span class="key-action-label">LANES</span>
+              </div>
+              <div class="key-control-row">
+                <div class="keys-pill"><span class="key-tag">↑</span> <span class="key-tag">ENTER</span></div>
+                <span class="key-action-label">JUMP</span>
+              </div>
+              <div class="key-control-row">
+                <div class="keys-pill"><span class="key-tag">↓</span></div>
+                <span class="key-action-label">SLIDE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAGE SELECTOR (Only allow levels passed/unlocked) -->
+        <div class="duel-stage-select-box">
+          <div class="stage-select-header">
+            <span class="stage-select-title">SELECT DUEL STAGE (PASSED LEVELS ONLY)</span>
+            <span id="duel-selected-stage-tag" class="selected-stage-tag">STAGE 1: CANOPY RUINS</span>
+          </div>
+          <div id="duel-stages-grid" class="duel-stages-grid">
+            <!-- Dynamically populated from LEVELS_CONFIG with locked/unlocked state -->
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="duel-footer-actions">
+          <button id="duel-start-fight-btn" class="btn btn-primary pulse-btn duel-launch-btn" draggable="false">
+            ⚔️ START DUEL
+          </button>
+          <button id="duel-cancel-btn" class="btn btn-secondary duel-back-btn" draggable="false">
+            ✕ CANCEL
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POKER TABLE 3D OVERLAY -->
+    <div id="poker-screen" class="poker-screen hidden">
+      <!-- Top Poker Header & Action Deck -->
+      <div class="poker-top-deck">
+        <!-- Top Left: Unified YOU Player Station (Identity Plaque + Hole Cards side-by-side) -->
+        <div id="poker-player-station" class="poker-player-station">
+          <!-- Left: Player Plaque -->
+          <div id="poker-plaque-0" class="poker-plaque plaque-player plaque-station">
+            <div class="plaque-header">
+              <span class="plaque-avatar">🤠</span>
+              <div class="plaque-meta">
+                <span class="plaque-name">YOU</span>
+                <span class="plaque-title">THE RUNNER</span>
+              </div>
+            </div>
+            <div class="plaque-chips-row">
+              <span class="chip-coin-icon"><svg viewBox="0 0 36 36" width="16" height="16" class="chip-inline-svg"><circle cx="18" cy="18" r="17" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/><circle cx="18" cy="18" r="17" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3.2 5.6"/><circle cx="18" cy="18" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1"/><circle cx="18" cy="18" r="8.5" fill="#09090b"/><text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fbbf24" font-family="'Outfit', sans-serif">$</text></svg></span>
+              <span class="plaque-chips">$500</span>
+              <span class="plaque-bet"></span>
+            </div>
+            <div class="plaque-status"></div>
+            <div id="poker-player-pledged-badges" class="plaque-pledged-row"></div>
+          </div>
+
+          <div class="station-divider"></div>
+
+          <!-- Right: YOUR CARDS Component -->
+          <div class="poker-player-hand-box">
+            <div class="hand-meta-row">
+              <span class="hand-badge">YOUR CARDS</span>
+              <span id="poker-hand-rank-name" class="hand-rank-name">CARDS</span>
+            </div>
+            <div id="poker-player-hand" class="poker-player-cards-row">
+              <!-- 2 hole cards dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Center: Pot & Current Bet Display Cluster -->
+        <div id="poker-top-center-pot" class="poker-top-center-pot">
+          <div class="poker-pot-center-block">
+            <div class="poker-stat-badge pot-badge">
+              <span class="badge-title">POT</span>
+              <div class="badge-val-row">
+                <span class="chip-icon">🎰</span>
+                <span id="poker-pot-value" class="badge-num">$0</span>
+              </div>
+            </div>
+            <div class="poker-stat-badge bet-badge">
+              <span class="badge-title">CURRENT BET</span>
+              <span id="poker-current-bet-value" class="badge-num">$0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Right: Betting Controls Component -->
+        <div class="poker-controls-box">
+          <div class="poker-action-buttons">
+            <div id="poker-in-hand-actions" class="poker-in-hand-actions">
+              <button id="poker-fold-btn" class="poker-btn btn-fold" draggable="false">FOLD</button>
+              <button id="poker-check-call-btn" class="poker-btn btn-call" draggable="false">CHECK</button>
+              <button id="poker-raise-btn" class="poker-btn btn-raise" draggable="false">RAISE</button>
+            </div>
+            <div id="poker-hand-over-actions" class="poker-hand-over-actions hidden">
+              <button id="poker-next-hand-btn" class="poker-btn btn-next" draggable="false">NEXT HAND ▶</button>
+              <button id="poker-hand-over-rebuy-btn" class="poker-btn btn-rebuy-inline" draggable="false">💰 REBUY</button>
+            </div>
+          </div>
+
+          <div class="poker-raise-controls">
+            <div class="poker-presets-row">
+              <button id="poker-preset-min" class="poker-preset-btn" draggable="false">MIN</button>
+              <button id="poker-preset-2x" class="poker-preset-btn" draggable="false">2X</button>
+              <button id="poker-preset-pot" class="poker-preset-btn" draggable="false">POT</button>
+              <button id="poker-preset-allin" class="poker-preset-btn preset-allin" draggable="false">ALL-IN</button>
+            </div>
+            <div class="poker-slider-row">
+              <input type="range" id="poker-raise-slider" min="20" max="500" step="5" value="40" class="poker-slider" />
+              <div class="poker-raise-value-tag">$<span id="poker-raise-amount-val">40</span></div>
+            </div>
+          </div>
+
+          <!-- Physical Animal Trophy Wager Drawer Toggle & Container -->
+          <div class="poker-animal-wager-section">
+            <button id="poker-animal-wager-toggle" class="poker-animal-toggle-btn" draggable="false">
+              <span class="toggle-icon">🐾</span>
+              <span class="toggle-text">WAGER ANIMAL</span>
+              <span id="poker-animal-count-badge" class="animal-count-badge">0</span>
+            </button>
+            <div id="poker-committed-animals" class="poker-committed-animals-row"></div>
+            <div id="poker-animal-wager-drawer" class="poker-animal-drawer hidden">
+              <div class="drawer-header">
+                <span id="poker-animal-drawer-title" class="drawer-title">PICK ANIMAL TROPHY TO BET</span>
+                <span id="poker-animal-drawer-sub" class="drawer-subtitle">Adds chip value to bet & throws 3D medallion</span>
+              </div>
+              <div id="poker-animal-shelf" class="poker-animal-shelf">
+                <!-- Dynamically populated from bankroll collection -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Opponents Plaques Overlay (Seat Anchored) -->
+      <div class="poker-opponents-row">
+        <!-- Seat 1: DUDU (The Enforcer) - West -->
+        <div id="poker-plaque-1" class="poker-plaque plaque-opponent plaque-dudu">
+          <div class="plaque-header">
+            <span class="plaque-avatar">😤</span>
+            <div class="plaque-meta">
+              <span class="plaque-name">DUDU</span>
+              <span class="plaque-title">THE ENFORCER</span>
+            </div>
+          </div>
+          <div class="plaque-chips-row">
+            <span class="chip-coin-icon"><svg viewBox="0 0 36 36" width="16" height="16" class="chip-inline-svg"><circle cx="18" cy="18" r="17" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/><circle cx="18" cy="18" r="17" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3.2 5.6"/><circle cx="18" cy="18" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1"/><circle cx="18" cy="18" r="8.5" fill="#09090b"/><text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fbbf24" font-family="'Outfit', sans-serif">$</text></svg></span>
+            <span class="plaque-chips">$500</span>
+            <span class="plaque-bet"></span>
+          </div>
+          <div class="plaque-status"></div>
+          <div class="plaque-showdown-box hidden">
+            <div class="showdown-cards-row"></div>
+            <div class="showdown-hand-rank"></div>
+          </div>
+          <div id="poker-speech-1" class="poker-speech-bubble hidden">
+            <span class="speech-speaker-icon">😤</span>
+            <p class="poker-speech-text"></p>
+            <div class="poker-speech-tail"></div>
+          </div>
+        </div>
+
+        <!-- Seat 2: ALON (The Silent Boss) - South / Foreground -->
+        <div id="poker-plaque-2" class="poker-plaque plaque-opponent plaque-alon plaque-south">
+          <div class="plaque-header">
+            <span class="plaque-avatar">🕶️</span>
+            <div class="plaque-meta">
+              <span class="plaque-name">ALON</span>
+              <span class="plaque-title">THE SILENT BOSS</span>
+            </div>
+          </div>
+          <div class="plaque-chips-row">
+            <span class="chip-coin-icon"><svg viewBox="0 0 36 36" width="16" height="16" class="chip-inline-svg"><circle cx="18" cy="18" r="17" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/><circle cx="18" cy="18" r="17" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3.2 5.6"/><circle cx="18" cy="18" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1"/><circle cx="18" cy="18" r="8.5" fill="#09090b"/><text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fbbf24" font-family="'Outfit', sans-serif">$</text></svg></span>
+            <span class="plaque-chips">$500</span>
+            <span class="plaque-bet"></span>
+          </div>
+          <div class="plaque-status"></div>
+          <div class="plaque-showdown-box hidden">
+            <div class="showdown-cards-row"></div>
+            <div class="showdown-hand-rank"></div>
+          </div>
+          <div id="poker-speech-2" class="poker-speech-bubble hidden">
+            <span class="speech-speaker-icon">🕶️</span>
+            <p class="poker-speech-text"></p>
+            <div class="poker-speech-tail"></div>
+          </div>
+        </div>
+
+        <!-- Seat 3: KOBI (The Wild Card) - East -->
+        <div id="poker-plaque-3" class="poker-plaque plaque-opponent plaque-kobi">
+          <div class="plaque-header">
+            <span class="plaque-avatar">😈</span>
+            <div class="plaque-meta">
+              <span class="plaque-name">KOBI</span>
+              <span class="plaque-title">THE WILD CARD</span>
+            </div>
+            <span class="plaque-dealer-badge">D</span>
+          </div>
+          <div class="plaque-chips-row">
+            <span class="chip-coin-icon"><svg viewBox="0 0 36 36" width="16" height="16" class="chip-inline-svg"><circle cx="18" cy="18" r="17" fill="#dc2626" stroke="#fbbf24" stroke-width="1.5"/><circle cx="18" cy="18" r="17" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="3.2 5.6"/><circle cx="18" cy="18" r="11" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1"/><circle cx="18" cy="18" r="8.5" fill="#09090b"/><text x="18" y="21.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fbbf24" font-family="'Outfit', sans-serif">$</text></svg></span>
+            <span class="plaque-chips">$500</span>
+            <span class="plaque-bet"></span>
+          </div>
+          <div class="plaque-status"></div>
+          <div class="plaque-showdown-box hidden">
+            <div class="showdown-cards-row"></div>
+            <div class="showdown-hand-rank"></div>
+          </div>
+          <div id="poker-speech-3" class="poker-speech-bubble hidden">
+            <span class="speech-speaker-icon">😈</span>
+            <p class="poker-speech-text"></p>
+            <div class="poker-speech-tail"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Center Board & Announcements: Community Cards ON TOP (Exact Center), Instructions BELOW -->
+      <div class="poker-center-stage">
+        <div class="poker-board-wrap">
+          <span class="board-label">COMMUNITY CARDS</span>
+          <div id="poker-community-cards" class="poker-community-cards-row">
+            <!-- 5 cards dynamically populated -->
+          </div>
+        </div>
+        <div id="poker-announcement" class="poker-announcement">
+          Welcome to High Stakes Poker! Bets are open...
+        </div>
+      </div>
+
+      <!-- Bottom Left: Audio Controls & Get More Chips Action Button -->
+      <div class="poker-bottom-left-tag">
+        <div class="audio-controls-group poker-audio-controls">
+          <button id="poker-music-btn" class="icon-btn audio-btn music-btn" title="Toggle Music" aria-label="Toggle Music" draggable="false">🎵</button>
+          <button id="poker-sfx-btn" class="icon-btn audio-btn sfx-btn" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" draggable="false">🔊</button>
+        </div>
+        <button id="poker-get-chips-btn" class="poker-get-chips-btn" title="Earn Chips in Runner Expedition" draggable="false">
+          <span class="get-chips-icon">💰</span>
+          <span class="get-chips-label">GET MORE CHIPS</span>
+        </button>
+      </div>
+
+      <!-- Bottom Right: Table Title, Blinds, Rebuy & Leave Table -->
+      <div class="poker-bottom-right-tag">
+        <span id="poker-room-title" class="room-title">TEXAS HOLD'EM</span>
+        <span id="poker-room-sub" class="room-sub">HIGH STAKES ROOM</span>
+        <div class="poker-bottom-nav-row">
+          <button id="poker-rebuy-btn" class="poker-rebuy-btn" title="Rebuy Chips from Bankroll" draggable="false">
+            <span class="rebuy-icon">💰</span>
+            <span class="rebuy-label">REBUY</span>
+          </button>
+          <button id="poker-exit-btn" class="poker-exit-btn" title="Leave Poker Table" draggable="false">
+            <span class="exit-icon">🏛️</span>
+            <span class="exit-label">LEAVE TABLE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- ZERO-LATENCY INSTANT TRANSITION FEEDBACK SPINNER -->
+    <div id="transition-spinner" class="transition-spinner hidden" aria-live="assertive">
+      <div class="transition-spinner-backdrop"></div>
+      <div class="transition-spinner-content">
+        <div class="transition-spinner-ring">
+          <div class="spinner-ring-inner"></div>
+        </div>
+        <div class="transition-spinner-label-group">
+          <span id="transition-spinner-text" class="transition-spinner-title">ENTERING...</span>
+          <span class="transition-spinner-sub">ALIGNING EXPEDITION</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
