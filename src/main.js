@@ -428,6 +428,33 @@ class Game {
       });
     }
 
+    // Lobby About Button: opens tribute & credits modal
+    const lobbyAboutBtn = this.ui.lobbyAboutBtn || document.getElementById('lobby-about-btn');
+    if (lobbyAboutBtn) {
+      bindRobustClick(lobbyAboutBtn, () => {
+        this.audio.init();
+        this.audio.playCoin();
+        this.ui.showAboutModal();
+      });
+    }
+
+    // Close About Modal Button
+    const closeAboutBtn = this.ui.closeAboutBtn || document.getElementById('about-close-btn');
+    if (closeAboutBtn) {
+      bindRobustClick(closeAboutBtn, () => {
+        this.ui.hideAboutModal();
+      });
+    }
+
+    // Close About modal on backdrop click
+    if (this.ui.aboutModal) {
+      this.ui.aboutModal.addEventListener('click', (e) => {
+        if (e.target === this.ui.aboutModal) {
+          this.ui.hideAboutModal();
+        }
+      });
+    }
+
     // Escape key: close modal if in lobby, or toggle pause/resume if in-game, or exit poker
     window.addEventListener('keydown', (e) => {
       // Toggle sound and music mute with 'm' key
@@ -466,6 +493,12 @@ class Game {
         // If levels modal is open, close it
         if (this.ui.levelsModal && !this.ui.levelsModal.classList.contains('hidden')) {
           this.ui.hideLevelsModal();
+          return;
+        }
+
+        // If about modal is open, close it
+        if (this.ui.aboutModal && !this.ui.aboutModal.classList.contains('hidden')) {
+          this.ui.hideAboutModal();
           return;
         }
 

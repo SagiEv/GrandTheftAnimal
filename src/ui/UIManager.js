@@ -46,6 +46,9 @@ export class UIManager {
     this.tutorialModal = document.getElementById('tutorial-modal');
     this.closeTutorialBtn = document.getElementById('tutorial-close-btn');
     this.pauseTutorialBtn = document.getElementById('pause-tutorial-btn');
+    this.aboutModal = document.getElementById('about-modal');
+    this.lobbyAboutBtn = document.getElementById('lobby-about-btn');
+    this.closeAboutBtn = document.getElementById('about-close-btn');
     this.lobbyCoinCounter = document.getElementById('lobby-coin-counter');
     this.gameOverCoinCounter = document.getElementById('game-over-coin-counter');
     this.victoryCoinCounter = document.getElementById('victory-coin-counter');
@@ -275,6 +278,7 @@ export class UIManager {
     this.gameOverScreen.classList.add('hidden');
     this.victoryScreen.classList.add('hidden');
     this.levelsModal.classList.add('hidden');
+    if (this.aboutModal) this.aboutModal.classList.add('hidden');
     if (this.pauseModal) this.pauseModal.classList.add('hidden');
     if (this.lobbySpeechBubble) this.lobbySpeechBubble.classList.add('hidden');
     if (this.duelResultModal) this.duelResultModal.classList.add('hidden');
@@ -292,6 +296,7 @@ export class UIManager {
     this.loadingScreen.classList.add('hidden');
     this.lobbyScreen.classList.add('hidden');
     this.levelsModal.classList.add('hidden');
+    if (this.aboutModal) this.aboutModal.classList.add('hidden');
     this.gameOverScreen.classList.add('hidden');
     this.victoryScreen.classList.add('hidden');
     if (this.pokerScreen) this.pokerScreen.classList.add('hidden');
@@ -477,6 +482,16 @@ export class UIManager {
 
   hideTutorialModal() {
     if (this.tutorialModal) this.tutorialModal.classList.add('hidden');
+  }
+
+  showAboutModal() {
+    if (this.levelsModal) this.levelsModal.classList.add('hidden');
+    if (this.tutorialModal) this.tutorialModal.classList.add('hidden');
+    if (this.aboutModal) this.aboutModal.classList.remove('hidden');
+  }
+
+  hideAboutModal() {
+    if (this.aboutModal) this.aboutModal.classList.add('hidden');
   }
 
   showPauseMenu(currentLevelConfig = null, distance = 0, coins = 0) {

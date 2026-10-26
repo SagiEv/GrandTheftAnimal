@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Grand Theft Animal</title>
+
+  <!-- Favicon & Mobile Web App / Home Screen -->
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Grand Theft Animal" />
+  <meta name="theme-color" content="#0b0f19" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Cinzel:wght@700;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
@@ -282,12 +292,18 @@
           <button id="lobby-tutorial-btn" class="btn btn-secondary lobby-tutorial-btn" draggable="false">📖 TUTORIAL</button>
         </div>
 
-        <div class="character-badge-pill">
-          <span class="char-icon">🏃</span>
-          <div class="char-info">
-            <span class="char-name" data-text="lobby.characterBadge.name">TEMPLE RUNNER</span>
-            <span class="char-rank" data-text="lobby.characterBadge.stageRank">STAGE 1: CANOPY RUINS</span>
+        <div class="lobby-panel-footer">
+          <div class="character-badge-pill">
+            <span class="char-icon">🏃</span>
+            <div class="char-info">
+              <span class="char-name" data-text="lobby.characterBadge.name">TEMPLE RUNNER</span>
+              <span class="char-rank" data-text="lobby.characterBadge.stageRank">STAGE 1: CANOPY RUINS</span>
+            </div>
           </div>
+          <button id="lobby-about-btn" class="about-btn" title="אודות המשחק ומחווה לסדרה" aria-label="About / אודות" draggable="false">
+            <span class="about-btn-icon">ℹ️</span>
+            <span class="about-btn-label" data-text="aboutModal.buttonLabel">ABOUT</span>
+          </button>
         </div>
       </div>
 
@@ -575,6 +591,72 @@
           </div>
         </div>
 
+      </div>
+    </div>
+
+    <!-- ABOUT / TRIBUTE MODAL -->
+    <div id="about-modal" class="screen-overlay hidden">
+      <div class="ancient-card about-card" dir="rtl">
+        <!-- Top Header -->
+        <div class="about-header">
+          <div class="about-header-text">
+            <span class="logo-sub about-sub" data-text="aboutModal.badge"></span>
+            <h2 class="result-title about-title" data-text="aboutModal.title"></h2>
+          </div>
+          <div class="about-header-actions">
+            <button id="about-close-btn" class="icon-btn close-modal-btn about-close-btn" title="סגור (Esc)" aria-label="Close About" draggable="false">✕</button>
+          </div>
+        </div>
+
+        <!-- Main Body -->
+        <div class="about-body">
+          <!-- Tribute Section -->
+          <div class="about-tribute-card">
+            <div class="about-tribute-header">
+              <span class="tribute-avatar">🩺</span>
+              <div class="tribute-header-info">
+                <span class="tribute-badge-tag">מחווה מיוחדת</span>
+                <h3 class="tribute-lead-title">ג'ורג' הווטרינר וחיות הספארי</h3>
+              </div>
+            </div>
+            <p class="about-tribute-text" data-text="aboutModal.tributeText"></p>
+          </div>
+
+          <!-- YouTube Sketch Link Card -->
+          <div class="about-sketch-card">
+            <div class="sketch-card-icon-col">
+              <div class="sketch-yt-badge">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="#ff0000" class="yt-svg-icon">
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="sketch-card-info">
+              <span class="sketch-badge" data-text="aboutModal.sketchBadge"></span>
+              <h4 class="sketch-title" data-text="aboutModal.sketchTitle"></h4>
+            </div>
+            <a id="about-sketch-link" href="https://www.youtube.com/watch?v=gO1U-4VsFV4" target="_blank" rel="noopener noreferrer" class="btn btn-primary sketch-btn" draggable="false">
+              <span class="sketch-btn-text" data-text="aboutModal.sketchBtnText">לצפייה במערכון ב-YouTube ↗</span>
+            </a>
+          </div>
+
+          <!-- Copyright & Legal Disclaimer Box -->
+          <div class="about-copyright-box">
+            <div class="copyright-header-row">
+              <span class="copyright-icon">⚖️</span>
+              <h4 class="copyright-header" data-text="aboutModal.copyrightHeader"></h4>
+            </div>
+            <p class="copyright-text" data-text="aboutModal.copyrightText"></p>
+          </div>
+
+          <!-- Creator Credit Footer -->
+          <div class="about-creator-footer">
+            <div class="creator-badge-pill">
+              <span class="creator-icon">👨‍💻</span>
+              <span class="creator-label" data-text="aboutModal.creatorText"></span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 

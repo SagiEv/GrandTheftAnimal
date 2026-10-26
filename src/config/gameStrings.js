@@ -210,6 +210,24 @@ export const GAME_STRINGS = {
       slide: "Duck into a fast low slide under overhead safari security arches and barriers.",
       lanes: "Quickly dodge left or right to evade safari road blocks and heavy security monoliths."
     }
+  },
+
+  // 10. About & Tribute Modal
+  aboutModal: {
+    badge: "TRIBUTE & CREDITS • מחווה וזכויות יוצרים",
+    title: "אודות המשחק | ABOUT",
+    tributeText: "המשחק פותח כמחווה הומוריסטית ואוהבת לסדרת המופת הישראלית \"הפרלמנט\", ובפרט לדמותו האייקונית של ג'ורג' הווטרינר (בגילומו של אסי כהן) ועלילותיו בספארי רמת גן.",
+    sketchBadge: "🎬 המערכון המקורי ב-MAKO",
+    sketchTitle: "הפרלמנט: משחק הפוקר שהרס את הספארי",
+    sketchUrl: "https://www.mako.co.il/mako-vod-keshet/parliament-s2/shorts/Video-946961d717d1841006.htm",
+    sketchBtnText: "לצפייה במערכון ב-MAKO ↗",
+    copyrightHeader: "⚖️ זכויות יוצרים והבהרה משפטית:",
+    copyrightText: "כל הזכויות על הדמויות, התכנים, השמות והדיאלוגים מתוך הסדרה \"הפרלמנט\" שמורות ליוצרי הסדרה (אסי כהן, מאור כהן וצוות \"הפרלמנט\"), לשידורי קשת בע\"מ ול-mako. משחק זה נוצר כפרויקט מעריצים עצמאי ללא מטרות רווח (Non-Profit Fan Project) ומתוך הערכה רבה ליצירה המקורית.",
+    creatorBadge: "👨‍💻 פיתוח ויצירה:",
+    creatorText: "Created by Sagi Evroni",
+    buttonLabel: "ABOUT",
+    buttonTitle: "אודות המשחק ומחווה ל'הפרלמנט'"
   }
 };
+
 

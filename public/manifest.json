@@ -1,0 +1,22 @@
+{
+  "name": "Grand Theft Animal",
+  "short_name": "GTA Animal",
+  "description": "Grand Theft Animal - 3D Action Web Game",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180 192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "64x64 32x32 16x16",
+      "type": "image/png"
+    }
+  ]
+}
