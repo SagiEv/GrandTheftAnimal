@@ -31,7 +31,9 @@ export const GAME_STRINGS = {
       start: "Sneaking into Ramat Gan Safari enclosures...",
       phase1: (p) => `Scouting safari paths & avoiding Neta's patrol (${p}%)...`,
       phase2: (p) => `Preparing 3D getaway runner & animal transport (${p}%)...`,
-      phase3: (p) => `Setting up underground poker tables (${p}%)...`,
+      phase3: (p) => `Setting up underground poker tables & rivals (${p}%)...`,
+      phase4: (p) => `Pre-warming 3D shaders, textures & safari environment (${p}%)...`,
+      phase5: (p) => `Securing perimeter & safari getaway routes (${p}%)...`,
       completeManual: "Safari perimeter breached! Don't let Neta catch you.",
       completeAuto: "Perimeter breached! Infiltrating the safari..."
     },

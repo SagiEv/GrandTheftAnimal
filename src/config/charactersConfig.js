@@ -83,6 +83,18 @@ export const CHARACTERS = {
 export const DEFAULT_CHARACTER_ID = 'george';
 
 /**
+ * Cache-busting version appended to every character asset URL.
+ * GLBs are served with `Cache-Control: immutable` (1 year, see vercel.json), so
+ * BUMP THIS whenever any file in public/animations changes (e.g. after
+ * `npm run optimize:animations`) or returning players keep stale files.
+ */
+export const ASSET_VERSION = '2';
+
+function withVersion(url) {
+  return `${url}?v=${ASSET_VERSION}`;
+}
+
+/**
  * Per-character rig calibration defaults (tuned for George's armature).
  * Characters may override any value via a `calibration` object in their config.
  */
@@ -141,10 +153,10 @@ export function getCharacterAsset(characterId = DEFAULT_CHARACTER_ID, key, type 
     const fallbackChar = CHARACTERS[DEFAULT_CHARACTER_ID];
     const fallbackPool = (type === 'model') ? fallbackChar.models : fallbackChar.animations;
     fileName = fallbackPool?.[key] || (key.endsWith('.glb') ? key : `${key}.glb`);
-    return `${fallbackChar.folder}/${fileName}`;
+    return withVersion(`${fallbackChar.folder}/${fileName}`);
   }
 
-  return `${char.folder}/${fileName}`;
+  return withVersion(`${char.folder}/${fileName}`);
 }
 
 /**

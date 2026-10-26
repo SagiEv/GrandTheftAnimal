@@ -4,7 +4,7 @@
 // ============================================================================
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadGLTF } from '../core/AssetLoader.js';
 import { getCharacterAsset } from '../config/charactersConfig.js';
 
 // ── Shared Materials ──
@@ -554,7 +554,6 @@ export class PlayerCharacter {
     this.baseRotX = 0.02;
     this.group.rotation.x = this.baseRotX;
 
-    this.loader = new GLTFLoader();
     this.mixer = null;
     this.actions = {};
     this.currentActionName = 'sit';
@@ -619,9 +618,7 @@ export class PlayerCharacter {
   }
 
   loadGLTF(url) {
-    return new Promise((resolve, reject) => {
-      this.loader.load(url, resolve, undefined, reject);
-    });
+    return loadGLTF(url);
   }
 
   sanitizeClip(name, clip) {
@@ -700,9 +697,11 @@ export class PlayerCharacter {
       this.group.add(character);
       this.isReady = true;
 
-      // 2. Load win_poker.glb & lose_poker.glb asynchronously
-      this.loadExtraAnimation('win', getCharacterAsset(this.characterId, 'poker_win'));
-      this.loadExtraAnimation('lose', getCharacterAsset(this.characterId, 'poker_lose'));
+      // 2. Load win_poker.glb & lose_poker.glb (tiny clip-only GLBs) before reporting ready
+      await Promise.allSettled([
+        this.loadExtraAnimation('win', getCharacterAsset(this.characterId, 'poker_win')),
+        this.loadExtraAnimation('lose', getCharacterAsset(this.characterId, 'poker_lose'))
+      ]);
     } catch (err) {
       console.warn('Could not load 3D poker character GLTF, using procedural runner:', err);
     }

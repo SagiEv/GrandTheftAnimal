@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadGLTF } from '../core/AssetLoader.js';
 import { PickupFactory } from '../world/Pickups.js';
 import { ObstacleFactory } from '../world/Obstacles.js';
 import { GAME_STRINGS } from '../config/gameStrings.js';
@@ -13,7 +13,6 @@ export class TutorialModal {
 
     this.pickupFactory = new PickupFactory();
     this.obstacleFactory = new ObstacleFactory();
-    this.loader = new GLTFLoader();
 
     this.isOpen = false;
     this.activeTab = 'controls'; // 'controls', 'abilities', 'obstacles'
@@ -426,9 +425,7 @@ export class TutorialModal {
   async preloadRunnerModel() {
     try {
       const runnerModelPath = getCharacterModelPath('george', 'runner');
-      const runGltf = await new Promise((resolve, reject) => {
-        this.loader.load(runnerModelPath, resolve, undefined, reject);
-      });
+      const runGltf = await loadGLTF(runnerModelPath);
 
       const character = runGltf.scene;
       character.rotation.y = 0; // Faces directly towards camera/player!
@@ -472,9 +469,7 @@ export class TutorialModal {
 
   async loadAuxiliaryRunnerAnimation(name, url) {
     try {
-      const gltf = await new Promise((resolve, reject) => {
-        this.loader.load(url, resolve, undefined, reject);
-      });
+      const gltf = await loadGLTF(url);
 
       if (gltf.animations && gltf.animations.length > 0 && this.runnerMixer) {
         const clip = this.sanitizeClip(name, gltf.animations[0]);

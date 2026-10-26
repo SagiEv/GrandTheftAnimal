@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadGLTF } from '../core/AssetLoader.js';
 import { getCharacterAsset, getCharacterModelPath, getCharacterCalibration } from '../config/charactersConfig.js';
 
 export class LobbyCharacter {
@@ -19,7 +19,6 @@ export class LobbyCharacter {
     this.mixer = null;
     this.actions = {};
     this.currentActionName = 'lobby';
-    this.loader = new GLTFLoader();
     this.characterModel = null;
     this.visible = false;
     this.group.visible = false;
@@ -123,9 +122,7 @@ export class LobbyCharacter {
   }
 
   loadGLTF(url, onProgress) {
-    return new Promise((resolve, reject) => {
-      this.loader.load(url, resolve, onProgress, reject);
-    });
+    return loadGLTF(url, onProgress);
   }
 
   async loadModels(onProgress) {
@@ -184,9 +181,11 @@ export class LobbyCharacter {
 
       this.isReady = true;
 
-      // 2. Load defeat.glb and win.glb clips asynchronously in the background
-      this.loadExtraClip('defeat', getCharacterAsset(this.characterId, 'defeat'), true);
-      this.loadExtraClip('win', getCharacterAsset(this.characterId, 'win'), true);
+      // 2. Load defeat.glb and win.glb clips (tiny clip-only GLBs) before reporting ready
+      await Promise.allSettled([
+        this.loadExtraClip('defeat', getCharacterAsset(this.characterId, 'defeat'), true),
+        this.loadExtraClip('win', getCharacterAsset(this.characterId, 'win'), true)
+      ]);
 
       // If already shown before models finished loading
       if (this.visible) {

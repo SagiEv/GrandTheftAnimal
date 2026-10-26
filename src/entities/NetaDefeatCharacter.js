@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadGLTF } from '../core/AssetLoader.js';
+import { getCharacterModelPath } from '../config/charactersConfig.js';
 
 export class NetaDefeatCharacter {
   constructor(scene, onProgress, options = {}) {
     this.scene = scene;
     this.options = options;
-    this.loader = new GLTFLoader();
 
     this.group = new THREE.Group();
     this.group.name = 'neta-defeat-showcase';
@@ -61,14 +61,12 @@ export class NetaDefeatCharacter {
   }
 
   loadGLTF(url, onProgress) {
-    return new Promise((resolve, reject) => {
-      this.loader.load(url, resolve, onProgress, reject);
-    });
+    return loadGLTF(url, onProgress);
   }
 
   async loadModel(onProgress) {
     try {
-      const gltf = await this.loadGLTF('/animations/neta/angry.glb', onProgress);
+      const gltf = await this.loadGLTF(getCharacterModelPath('neta', 'angry'), onProgress);
       const character = gltf.scene;
 
       // Hero scale calibration

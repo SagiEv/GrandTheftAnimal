@@ -1,0 +1,3 @@
+# Original (unoptimized) GLB exports - only needed locally by `npm run optimize:animations`
+assets_src/
+scratch/

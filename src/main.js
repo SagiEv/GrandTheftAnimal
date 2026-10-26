@@ -614,9 +614,45 @@ class Game {
 
   async loadGameAssets() {
     let maxProgress = 0;
-    const setMonotonicProgress = (targetPercent, message, showButton = false) => {
+    let pendingRaf = null;
+    let lastRenderedProgress = -1;
+    let lastRenderedMessage = '';
+
+    const steps = GAME_STRINGS.loading?.progressSteps || {};
+
+    const getStatusMessage = (progress) => {
+      if (progress >= 100) {
+        return this.config.autoEnterLobby
+          ? (steps.completeAuto || "Perimeter breached! Infiltrating the safari...")
+          : (steps.completeManual || "Safari perimeter breached! Don't let Neta catch you.");
+      }
+      if (progress >= 90) {
+        return steps.phase5 ? steps.phase5(progress) : `Securing perimeter & safari getaway routes (${progress}%)...`;
+      }
+      if (progress >= 75) {
+        return steps.phase4 ? steps.phase4(progress) : `Pre-warming 3D shaders, textures & safari environment (${progress}%)...`;
+      }
+      if (progress >= 50) {
+        return steps.phase3 ? steps.phase3(progress) : `Setting up underground poker tables & rivals (${progress}%)...`;
+      }
+      if (progress >= 25) {
+        return steps.phase2 ? steps.phase2(progress) : `Preparing 3D getaway runner & animal transport (${progress}%)...`;
+      }
+      return steps.phase1 ? steps.phase1(progress) : `Scouting safari paths & avoiding Neta's patrol (${progress}%)...`;
+    };
+
+    const applyProgress = (targetPercent, customMessage = null, showButton = false) => {
       maxProgress = Math.max(maxProgress, Math.min(100, Math.round(targetPercent)));
-      this.ui.setLoadingProgress(maxProgress, message, showButton);
+      const message = customMessage || getStatusMessage(maxProgress);
+
+      if (pendingRaf) cancelAnimationFrame(pendingRaf);
+      pendingRaf = requestAnimationFrame(() => {
+        if (maxProgress !== lastRenderedProgress || message !== lastRenderedMessage) {
+          lastRenderedProgress = maxProgress;
+          lastRenderedMessage = message;
+          this.ui.setLoadingProgress(maxProgress, message, showButton);
+        }
+      });
     };
 
     let p1LobbyProgress = 0;
@@ -624,17 +660,20 @@ class Game {
     let p2LobbyProgress = 0;
     let p2PlayerProgress = 0;
 
+    const onDownloadProgress = () => {
+      // Combined download progress across all 4 entity rigs (0 to 100)
+      const combined = (p1LobbyProgress + p1PlayerProgress + p2LobbyProgress + p2PlayerProgress) / 4;
+      // Map download phase smoothly between 5% and 75%
+      applyProgress(5 + combined * 0.70);
+    };
+
     const onP1LobbyProgress = (xhr) => {
       if (xhr.lengthComputable && xhr.total > 0) {
         p1LobbyProgress = Math.min(100, (xhr.loaded / xhr.total) * 100);
       } else if (xhr.loaded > 0) {
         p1LobbyProgress = Math.min(95, (xhr.loaded / (20 * 1024 * 1024)) * 100);
       }
-      const p1Ratio = (p1LobbyProgress * 0.7 + p1PlayerProgress * 0.3) / 100;
-      const stepMsg = GAME_STRINGS.loading?.progressSteps?.phase1 
-        ? GAME_STRINGS.loading.progressSteps.phase1(maxProgress) 
-        : `Scouting safari paths & avoiding Neta's patrol (${maxProgress}%)...`;
-      setMonotonicProgress(5 + p1Ratio * 30, stepMsg);
+      onDownloadProgress();
     };
 
     const onP1PlayerProgress = (xhr) => {
@@ -643,11 +682,7 @@ class Game {
       } else if (xhr.loaded > 0) {
         p1PlayerProgress = Math.min(95, (xhr.loaded / (15 * 1024 * 1024)) * 100);
       }
-      const p1Ratio = (p1LobbyProgress * 0.7 + p1PlayerProgress * 0.3) / 100;
-      const stepMsg = GAME_STRINGS.loading?.progressSteps?.phase1 
-        ? GAME_STRINGS.loading.progressSteps.phase1(maxProgress) 
-        : `Scouting safari paths & avoiding Neta's patrol (${maxProgress}%)...`;
-      setMonotonicProgress(5 + p1Ratio * 30, stepMsg);
+      onDownloadProgress();
     };
 
     const onP2LobbyProgress = (xhr) => {
@@ -656,8 +691,7 @@ class Game {
       } else if (xhr.loaded > 0) {
         p2LobbyProgress = Math.min(95, (xhr.loaded / (20 * 1024 * 1024)) * 100);
       }
-      const p2Ratio = (p2LobbyProgress * 0.7 + p2PlayerProgress * 0.3) / 100;
-      setMonotonicProgress(35 + p2Ratio * 30, `Assembling 1v1 duel arena & rivals (${maxProgress}%)...`);
+      onDownloadProgress();
     };
 
     const onP2PlayerProgress = (xhr) => {
@@ -666,8 +700,7 @@ class Game {
       } else if (xhr.loaded > 0) {
         p2PlayerProgress = Math.min(95, (xhr.loaded / (15 * 1024 * 1024)) * 100);
       }
-      const p2Ratio = (p2LobbyProgress * 0.7 + p2PlayerProgress * 0.3) / 100;
-      setMonotonicProgress(35 + p2Ratio * 30, `Assembling 1v1 duel arena & rivals (${maxProgress}%)...`);
+      onDownloadProgress();
     };
 
     // Instantiate 3D entities
@@ -717,20 +750,20 @@ class Game {
       this.track.setNightMode(!!this.sceneManager.currentSkyPreset.isNight);
     }
 
-    const startMsg = GAME_STRINGS.loading?.progressSteps?.start || 'Awakening ancient safari spirits...';
-    setMonotonicProgress(5, startMsg, false);
+    const startMsg = steps.start || 'Sneaking into Ramat Gan Safari enclosures...';
+    applyProgress(5, startMsg, false);
 
     try {
       // 1. Primary readiness: wait for P1 runner and P1 lobby showcase so player enters game instantly
-      setMonotonicProgress(10, "Retrieving temple hero artifacts (10%)...", false);
+      applyProgress(15, null, false);
       await Promise.allSettled([
         this.lobbyChar.ready,
         this.player.ready
       ]);
-      setMonotonicProgress(35, "Temple hero artifacts retrieved (35%)...", false);
+      applyProgress(40, null, false);
 
       // 2. Secondary readiness: assemble 1v1 duel arena (Karako) & rivals
-      setMonotonicProgress(40, "Assembling 1v1 duel arena & rivals (40%)...", false);
+      applyProgress(45, null, false);
       const secondaryAssets = [
         this.lobbyChar2?.ready,
         this.player2?.ready
@@ -738,10 +771,10 @@ class Game {
       if (secondaryAssets.length > 0) {
         await Promise.allSettled(secondaryAssets);
       }
-      setMonotonicProgress(65, "1v1 duel arena assembled (65%)...", false);
+      applyProgress(65, null, false);
 
       // 3. Poker Table & Soundscapes readiness
-      setMonotonicProgress(70, "Preparing Texas Hold'em poker table & soundscapes (70%)...", false);
+      applyProgress(70, null, false);
       const tertiaryAssets = [
         this.pokerTable?.ready,
         this.netaDefeatChar?.ready
@@ -749,13 +782,13 @@ class Game {
       if (tertiaryAssets.length > 0) {
         await Promise.allSettled(tertiaryAssets);
       }
-      setMonotonicProgress(85, "Texas Hold'em poker table & soundscapes ready (85%)...", false);
+      applyProgress(80, null, false);
     } catch (err) {
       console.warn("Asset load warning:", err);
     }
 
     // 4. GPU & Shader Pre-warming: compile all WebGL materials and textures behind the loading screen
-    setMonotonicProgress(88, "Pre-warming 3D shaders, textures & GPU pipelines (88%)...", false);
+    applyProgress(88, null, false);
     await new Promise(resolve => setTimeout(resolve, 40));
 
     try {
@@ -764,15 +797,14 @@ class Game {
       console.warn("Shader pre-warming notice:", err);
     }
 
-    setMonotonicProgress(96, "Finalizing temple alignments (96%)...", false);
+    applyProgress(96, null, false);
     await new Promise(resolve => setTimeout(resolve, 60));
 
-    const steps = GAME_STRINGS.loading?.progressSteps || {};
     const completeMsg = this.config.autoEnterLobby 
-      ? (steps.completeAuto || 'Ruins aligned! Entering temple...')
-      : (steps.completeManual || 'Ruins aligned! Ready to enter.');
+      ? (steps.completeAuto || 'Perimeter breached! Infiltrating the safari...')
+      : (steps.completeManual || "Safari perimeter breached! Don't let Neta catch you.");
 
-    setMonotonicProgress(100, completeMsg, !this.config.autoEnterLobby);
+    applyProgress(100, completeMsg, !this.config.autoEnterLobby);
 
     if (this.config.autoEnterLobby) {
       setTimeout(() => {

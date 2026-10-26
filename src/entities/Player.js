@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadGLTF } from '../core/AssetLoader.js';
 import { getCharacterAsset, getCharacterModelPath, getCharacterCalibration, hasCharacterAnimation } from '../config/charactersConfig.js';
 
 export class Player {
@@ -75,7 +75,7 @@ export class Player {
     this.actionTimeScales = {};
     this.currentActionName = 'run';
     this.modelLoaded = false;
-    this.loader = new GLTFLoader();
+    this._missingClipWarnings = new Set();
 
     // Create immediate stylized placeholder while GLB loads
     this.createPlaceholderMesh();
@@ -280,27 +280,31 @@ export class Player {
       this.group.add(character);
       this.modelLoaded = true;
 
-      // 2. Load auxiliary animations asynchronously
-      this.loadExtraAnimation('jump', getCharacterAsset(this.characterId, 'jump'), false);
-      this.loadExtraAnimation('slide', getCharacterAsset(this.characterId, 'slide'), false);
-      this.loadExtraAnimation('gun', getCharacterAsset(this.characterId, 'gun'), false);
-      this.loadExtraAnimation('fall', getCharacterAsset(this.characterId, 'fall'), false);
-      this.loadExtraAnimation('fall_high', getCharacterAsset(this.characterId, 'fall_high'), false);
-      this.loadExtraAnimation('fall_full', getCharacterAsset(this.characterId, 'fall_full'), false);
-      this.loadExtraAnimation('stop_run', getCharacterAsset(this.characterId, 'stop_run'), false);
-      this.loadExtraAnimation('fly', getCharacterAsset(this.characterId, 'fly'), true);
+      // 2. Load gameplay clips (tiny clip-only GLBs) and WAIT for them, so `ready` guarantees
+      //    jump/slide/fall/etc. are registered before a run can start.
+      const extraClips = [
+        ['jump', false],
+        ['slide', false],
+        ['gun', false],
+        ['fall', false],
+        ['fall_high', false],
+        ['fall_full', false],
+        ['stop_run', false],
+        ['fly', true]
+      ];
       if (hasCharacterAnimation(this.characterId, 'lose_1v1')) {
-        this.loadExtraAnimation('lose_1v1', getCharacterAsset(this.characterId, 'lose_1v1'), false);
+        extraClips.push(['lose_1v1', false]);
       }
+      await Promise.allSettled(
+        extraClips.map(([name, loop]) => this.loadExtraAnimation(name, getCharacterAsset(this.characterId, name), loop))
+      );
     } catch (err) {
       console.warn('Could not load character GLB models, using stylized runner:', err);
     }
   }
 
   loadGLTF(url, onProgress) {
-    return new Promise((resolve, reject) => {
-      this.loader.load(url, resolve, onProgress, reject);
-    });
+    return loadGLTF(url, onProgress);
   }
 
   async loadExtraAnimation(name, url, loop = false) {
@@ -416,7 +420,14 @@ export class Player {
   }
 
   playAnimation(name, duration = 0.2) {
-    if (!this.mixer || !this.actions[name]) return;
+    if (!this.mixer) return;
+    if (!this.actions[name]) {
+      if (this.modelLoaded && !this._missingClipWarnings.has(name)) {
+        this._missingClipWarnings.add(name);
+        console.warn(`[Player ${this.id}] Animation "${name}" requested but not loaded (character: ${this.characterId})`);
+      }
+      return;
+    }
     if (this.currentActionName === name && this.actions[name].isRunning()) return;
 
     const prevAction = this.actions[this.currentActionName];
