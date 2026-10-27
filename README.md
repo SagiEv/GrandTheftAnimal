@@ -5,7 +5,7 @@
 <!-- Replace 'docs/assets/logo.png' with your game logo path -->
 <!-- ======================================================= -->
 <a href="#-grand-theft-animal">
-  <img src="docs/assets/logo.png" alt="Grand Theft Animal Logo" width="560" onerror="this.src='https://placehold.co/800x260/1a1a24/f59e0b?text=%F0%9F%A6%81+GRAND+THEFT+ANIMAL&font=Montserrat';" />
+  <img src="docs/assets/logo.png" alt="Grand Theft Animal Logo" width="260" onerror="this.src='https://placehold.co/800x260/1a1a24/f59e0b?text=%F0%9F%A6%81+GRAND+THEFT+ANIMAL&font=Montserrat';" />
 </a>
 
 # 🦁 Grand Theft Animal
@@ -47,18 +47,15 @@
 <!-- ======================================================= -->
 ## 🎬 Gameplay Previews
 
-> [!TIP]
-> **GIF Placeholders**: Drop your animated gameplay recordings into [`docs/assets/`](docs/assets/) using the file names below to display them automatically on GitHub!
-
 <div align="center">
 
 | 🏃 Solo Runner & Boss Combat | ⚔️ 1v1 Split-Screen Duel |
 | :---: | :---: |
-| <a href="docs/assets/gameplay-preview.gif"><img src="docs/assets/gameplay-preview.gif" alt="Solo Runner & Boss Combat Gameplay GIF" width="450" onerror="this.src='https://placehold.co/600x340/121826/38bdf8?text=%F0%9F%8F%83+Drop+gameplay-preview.gif+Here&font=Montserrat';" /></a><br><sub><em>Fast-paced 3-lane obstacle dodging, rocket blasters & boss takedowns</em></sub> | <a href="docs/assets/1v1-duel-preview.gif"><img src="docs/assets/1v1-duel-preview.gif" alt="1v1 Split-Screen Duel Gameplay GIF" width="450" onerror="this.src='https://placehold.co/600x340/121826/f43f5e?text=%E2%9A%94%EF%B8%8F+Drop+1v1-duel-preview.gif+Here&font=Montserrat';" /></a><br><sub><em>Zero-latency WebGL split-screen arcade battle with shared boss target</em></sub> |
+| <a href="docs/assets/gameplay-preview.gif"><img src="docs/assets/gameplay-preview.gif" alt="Solo Runner & Boss Combat Gameplay GIF" width="360" onerror="this.src='https://placehold.co/600x340/121826/38bdf8?text=%F0%9F%8F%83+Drop+gameplay-preview.gif+Here&font=Montserrat';" /></a><br><sub><em>Fast-paced 3-lane obstacle dodging, rocket blasters & boss takedowns</em></sub> | <a href="docs/assets/1v1-duel-preview.gif"><img src="docs/assets/1v1-duel-preview.gif" alt="1v1 Split-Screen Duel Gameplay GIF" width="360" onerror="this.src='https://placehold.co/600x340/121826/f43f5e?text=%E2%9A%94%EF%B8%8F+Drop+1v1-duel-preview.gif+Here&font=Montserrat';" /></a><br><sub><em>Zero-latency WebGL split-screen arcade battle with shared boss target</em></sub> |
 
 | ♠️ 3D Poker Room & Animal Wagers | 🪽 Skyway Flight & Royal Flush |
 | :---: | :---: |
-| <a href="docs/assets/poker-room-preview.gif"><img src="docs/assets/poker-room-preview.gif" alt="3D Poker Room Gameplay GIF" width="450" onerror="this.src='https://placehold.co/600x340/121826/eab308?text=%E2%99%A0%EF%B8%8F+Drop+poker-room-preview.gif+Here&font=Montserrat';" /></a><br><sub><em>Underground Texas Hold'em against mafia bots with 3D chip stacks</em></sub> | <a href="docs/assets/skyway-preview.gif"><img src="docs/assets/skyway-preview.gif" alt="Skyway Flight & Royal Cards GIF" width="450" onerror="this.src='https://placehold.co/600x340/121826/a855f7?text=%F0%9F%AA%BD+Drop+skyway-preview.gif+Here&font=Montserrat';" /></a><br><sub><em>Ascend above hazards, collect Speed Rings and unleash Celestial Strikes</em></sub> |
+| <a href="docs/assets/poker-room-preview.gif"><img src="docs/assets/poker-room-preview.gif" alt="3D Poker Room Gameplay GIF" width="360" onerror="this.src='https://placehold.co/600x340/121826/eab308?text=%E2%99%A0%EF%B8%8F+Drop+poker-room-preview.gif+Here&font=Montserrat';" /></a><br><sub><em>Underground Texas Hold'em against mafia bots with 3D chip stacks</em></sub> | <a href="docs/assets/skyway-preview.gif"><img src="docs/assets/skyway-preview.gif" alt="Skyway Flight & Royal Cards GIF" width="360" onerror="this.src='https://placehold.co/600x340/121826/a855f7?text=%F0%9F%AA%BD+Drop+skyway-preview.gif+Here&font=Montserrat';" /></a><br><sub><em>Ascend above hazards, collect Speed Rings and unleash Celestial Strikes</em></sub> |
 
 </div>
 
@@ -283,9 +280,20 @@ For deep dives into specific subsystems, explore the documentation in [`docs/`](
 
 ---
 
-## 📄 License & Credits
+## 📄 License & Legal Disclaimer
 
-Developed with ❤️ using **Three.js** and **Vite**. 
+Developed with ❤️ using **Three.js** and **Vite**.
 
-Distributed under the MIT License. See `LICENSE` for more information.
-All character and animal 3D models and audio assets are created for educational and interactive demonstration purposes.
+Distributed under the **MIT License** with an extended Non-Commercial Fan Tribute & Limitation of Liability Addendum. See the full [LICENSE](LICENSE) file for complete details.
+
+### ⚖️ Fan Tribute & Intellectual Property Notice (הבהרה משפטית וזכויות יוצרים)
+> [!IMPORTANT]
+> **Non-Commercial Fan Project (פרויקט מעריצים ללא מטרת רווח)**:
+> This game is a 100% free, non-profit artistic fan tribute created purely for educational, parody, and entertainment purposes under Fair Use principles (including Section 19 of the Israeli Copyright Act 5768-2007). 
+> 
+> - **Zero Monetization**: There are no ads, microtransactions, purchases, or donations.
+> - **Rights Attribution**: All character names, concepts, dialogues, and references inspired by the Israeli television comedy series *"The Parliament"* (*הפרלמנט*), including the character of George the Veterinarian (*ג'ורג' הווטרינר*) and Safari Ramat Gan sketches, remain the exclusive intellectual property of **Keshet Broadcasting Ltd. (שידורי קשת בע"מ)**, **Mako**, and creators **Assi Cohen** and **Maor Cohen**.
+> - **No Official Affiliation**: This project is completely unofficial and is not endorsed by, sponsored by, or affiliated with Keshet, Mako, or the Safari Ramat Gan.
+> - **Limitation of Liability**: The software is provided "AS IS" with zero warranty or liability of any kind.
+> - **Takedown Policy**: If you are a rights holder and wish for any content to be modified or removed, please open an issue or reach out and it will be taken down immediately upon notice.
+

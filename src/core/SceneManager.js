@@ -282,8 +282,9 @@ export class SceneManager {
   }
 
   handleResize() {
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
+    const vv = window.visualViewport;
+    this.width = vv ? Math.round(vv.width) : window.innerWidth;
+    this.height = vv ? Math.round(vv.height) : window.innerHeight;
     if (this.is1v1Mode && !this.isLobby && !this.isDuelSetup) {
       this.camera.aspect = (this.width * 0.5) / this.height;
       if (this.camera2) this.camera2.aspect = (this.width * 0.5) / this.height;

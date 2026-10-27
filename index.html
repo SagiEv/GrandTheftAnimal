@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Grand Theft Animal</title>
 
   <!-- Favicon & Mobile Web App / Home Screen -->
@@ -19,6 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Cinzel:wght@700;900&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="preload" href="/fonts/pricedown.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="./src/style.css" />
+  <link rel="stylesheet" href="./src/mobile.css" />
 </head>
 <body>
   <div id="game-container">
@@ -62,10 +63,15 @@
       <!-- GTA IV Bottom Loading Controls -->
       <div class="gta-bottom-hud">
         <div class="gta-hud-inner">
-          <div class="instructions-preview gta-instructions">
+          <div class="instructions-preview gta-instructions gta-desktop-instructions">
             <div class="tip-pill"><span class="key-tag">A</span> <span class="key-tag">D</span> / <span class="key-tag">←</span> <span class="key-tag">→</span> Lanes</div>
             <div class="tip-pill"><span class="key-tag">W</span> / <span class="key-tag">↑</span> Jump</div>
             <div class="tip-pill"><span class="key-tag">S</span> / <span class="key-tag">↓</span> Slide</div>
+          </div>
+          <div class="instructions-preview gta-instructions gta-mobile-instructions">
+            <div class="tip-pill"><span>👆 SWIPE ← → LANES</span></div>
+            <div class="tip-pill"><span>▲ SWIPE UP JUMP</span></div>
+            <div class="tip-pill"><span>▼ SWIPE DOWN SLIDE</span></div>
           </div>
 
           <div class="loading-action-slot gta-action-slot">
@@ -1095,7 +1101,7 @@
                 <span class="player-setup-name">GEORGE</span>
               </div>
             </div>
-            <div class="player-keys-grid">
+            <div class="player-keys-grid player-keys-desktop">
               <div class="key-control-row">
                 <div class="keys-pill"><span class="key-tag">A</span> <span class="key-tag">D</span></div>
                 <span class="key-action-label">LANES</span>
@@ -1106,6 +1112,20 @@
               </div>
               <div class="key-control-row">
                 <div class="keys-pill"><span class="key-tag">S</span></div>
+                <span class="key-action-label">SLIDE</span>
+              </div>
+            </div>
+            <div class="player-keys-grid player-keys-mobile">
+              <div class="key-control-row">
+                <div class="keys-pill"><span>LEFT SCREEN</span></div>
+                <span class="key-action-label">SWIPE ← →</span>
+              </div>
+              <div class="key-control-row">
+                <div class="keys-pill"><span>SWIPE ▲</span></div>
+                <span class="key-action-label">JUMP</span>
+              </div>
+              <div class="key-control-row">
+                <div class="keys-pill"><span>SWIPE ▼</span></div>
                 <span class="key-action-label">SLIDE</span>
               </div>
             </div>
@@ -1125,7 +1145,7 @@
                 <span class="player-setup-name">KARAKO</span>
               </div>
             </div>
-            <div class="player-keys-grid">
+            <div class="player-keys-grid player-keys-desktop">
               <div class="key-control-row">
                 <div class="keys-pill"><span class="key-tag">←</span> <span class="key-tag">→</span></div>
                 <span class="key-action-label">LANES</span>
@@ -1136,6 +1156,20 @@
               </div>
               <div class="key-control-row">
                 <div class="keys-pill"><span class="key-tag">↓</span></div>
+                <span class="key-action-label">SLIDE</span>
+              </div>
+            </div>
+            <div class="player-keys-grid player-keys-mobile">
+              <div class="key-control-row">
+                <div class="keys-pill"><span>RIGHT SCREEN</span></div>
+                <span class="key-action-label">SWIPE ← →</span>
+              </div>
+              <div class="key-control-row">
+                <div class="keys-pill"><span>SWIPE ▲</span></div>
+                <span class="key-action-label">JUMP</span>
+              </div>
+              <div class="key-control-row">
+                <div class="keys-pill"><span>SWIPE ▼</span></div>
                 <span class="key-action-label">SLIDE</span>
               </div>
             </div>

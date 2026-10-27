@@ -24,10 +24,12 @@ import { ANIMAL_TROPHIES } from './poker/pokerTablesConfig.js';
 // DEV TOOLS: Live Sky & Atmosphere Debugger
 import { DevSkyPanel } from './ui/DevSkyPanel.js';
 import { TutorialModal } from './ui/TutorialModal.js';
+import { mobileViewport } from './core/MobileViewport.js';
 // ============================================================================
 
 class Game {
   constructor() {
+    mobileViewport.setMode('loading');
     this.canvas = document.getElementById('game-canvas');
     this.ui = new UIManager();
     this.audio = new AudioManager();
@@ -1062,6 +1064,7 @@ class Game {
   }
 
   enterLobby() {
+    mobileViewport.setMode('lobby');
     this.state = 'LOBBY';
     this.is1v1Mode = false;
     this.resetAllGameplayAbilities();
@@ -1137,6 +1140,7 @@ class Game {
   }
 
   openPokerMatchmaker() {
+    mobileViewport.setMode('poker');
     this.audio.init();
     const netWorth = this.bankrollManager.getTotalNetWorth();
     if (netWorth <= 0) {
@@ -1197,6 +1201,7 @@ class Game {
   }
 
   async enterPoker(selectedTier = null, totalStartingChips = null, pledgedAnimals = {}) {
+    mobileViewport.setMode('poker');
     this.state = 'POKER';
     if (this.input) this.input.enabled = false;
     this.audio.playMusic('loading');
@@ -1324,6 +1329,7 @@ class Game {
   }
 
   openDuelSetup() {
+    mobileViewport.setMode('1v1');
     this.audio.init();
     this.audio.playCoin();
     this.state = 'DUEL_SETUP';
@@ -1362,6 +1368,7 @@ class Game {
   }
 
   async startDuelFight() {
+    mobileViewport.setMode('1v1');
     this.audio.init();
     this.audio.playStart();
     this.ui.hideDuelSetupModal();
@@ -1391,6 +1398,7 @@ class Game {
   }
 
   closeDuelSetup() {
+    mobileViewport.setMode('lobby');
     this.audio.init();
     this.ui.hideDuelSetupModal();
     if (this.lobbyChar2) {
@@ -1410,6 +1418,7 @@ class Game {
     if (is1v1 !== null) {
       this.is1v1Mode = !!is1v1;
     }
+    mobileViewport.setMode(this.is1v1Mode ? '1v1' : 'solo');
     if (this.clock) {
       this.clock.getDelta(); // flush delta timestamp to prevent time jump on retry
     }
@@ -1550,6 +1559,7 @@ class Game {
       this.coins = this.bankrollManager.getCash();
       this.updatePokerBadges();
       this.ui.updateVaultCounters(this.coins, this.bankrollManager.getAnimals());
+      mobileViewport.setMode(this.is1v1Mode ? '1v1' : 'solo');
       this.ui.showGameOver(
         reason,
         this.distance,
@@ -1624,6 +1634,7 @@ class Game {
       const vaultCash = this.bankrollManager.getCash();
       this.updatePokerBadges();
       this.ui.updateVaultCounters(vaultCash, this.bankrollManager.getAnimals());
+      mobileViewport.setMode(this.is1v1Mode ? '1v1' : 'solo');
       this.ui.showVictory(this.distance, runCoins, this.currentLevelConfig, isLastLevel, vaultCash);
     }, 3200);
   }

@@ -11,6 +11,7 @@
  */
 
 import { ANIMAL_TROPHIES, POKER_TABLE_TIERS, getRecommendedTableTier } from './pokerTablesConfig.js';
+import { mobileViewport } from '../core/MobileViewport.js';
 
 export class PokerMatchmakerUI {
   constructor() {
@@ -76,7 +77,7 @@ export class PokerMatchmakerUI {
         if (!this.selectedTier || !this.onEnterTableCallback) return;
         const pledgedCopy = { ...this.pledgedAnimals };
         const cashBuyIn = this.selectedCash;
-        this.close();
+        this.close(true);
         this.onEnterTableCallback(this.selectedTier, cashBuyIn, pledgedCopy);
       });
     }
@@ -118,12 +119,16 @@ export class PokerMatchmakerUI {
 
     if (this.modal) {
       this.modal.classList.remove('hidden');
+      mobileViewport.setMode('poker');
     }
   }
 
-  close() {
+  close(toTable = false) {
     if (this.modal) {
       this.modal.classList.add('hidden');
+    }
+    if (!toTable) {
+      mobileViewport.setMode('lobby');
     }
   }
 
