@@ -36,6 +36,35 @@
   box-sizing: border-box;
 }
 
+/* Zero-Jump Positioning Stabilization: Coordinates remain 100% static from frame 0 */
+.is-touch .speech-bubble-container {
+  animation: none !important;
+  transition: opacity 0.2s ease !important;
+}
+
+.is-touch .speech-bubble {
+  animation: speechBubbleFadeIn 0.2s ease-out !important;
+  transform: none !important;
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes speechBubbleFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* ----------------------------------------------------------
    1. ROTATE DEVICE OVERLAY (Orientation Gating)
    ---------------------------------------------------------- */
@@ -501,6 +530,7 @@
   bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
+  animation: panelFadeIn 0.2s ease-out !important;
   width: calc(100% - 24px) !important;
   max-width: 390px !important;
   max-height: calc(var(--app-h, 100vh) * 0.48) !important;
@@ -760,6 +790,7 @@
   left: calc(16px + env(safe-area-inset-left, 0px)) !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
+  animation: panelFadeIn 0.2s ease-out !important;
   width: min(44vw, 360px) !important;
   max-height: calc(var(--app-h, 100vh) - 24px) !important;
   overflow-y: auto !important;
@@ -1021,6 +1052,7 @@
   bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
+  animation: panelFadeIn 0.2s ease-out !important;
   width: calc(100% - 24px) !important;
   max-width: 390px !important;
   max-height: calc(var(--app-h, 100vh) * 0.48) !important;
@@ -1214,6 +1246,7 @@
   left: calc(16px + env(safe-area-inset-left, 0px)) !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
+  animation: panelFadeIn 0.2s ease-out !important;
   width: min(45vw, 350px) !important;
   max-height: calc(var(--app-h, 100vh) - 16px) !important;
   overflow-y: auto !important;

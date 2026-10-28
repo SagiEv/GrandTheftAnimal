@@ -214,11 +214,6 @@ export class UIManager {
       textEl.textContent = `"${quote}"`;
     }
     containerEl.classList.remove('hidden');
-
-    // Replay entrance animation smoothly
-    containerEl.style.animation = 'none';
-    void containerEl.offsetWidth;
-    containerEl.style.animation = '';
   }
 
   showLobby(coins = 0, currentLevelConfig = null) {

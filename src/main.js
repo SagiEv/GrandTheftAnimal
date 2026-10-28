@@ -425,9 +425,7 @@ class Game {
     [...new Set(pokerButtons)].forEach(btn => {
       bindRobustClick(btn, () => {
         if (isLobbyTransitioning()) return;
-        this.executeWithFeedback(btn, 'OPENING POKER ROOM...', () => {
-          this.openPokerMatchmaker();
-        });
+        this.openPokerMatchmaker();
       });
     });
 
