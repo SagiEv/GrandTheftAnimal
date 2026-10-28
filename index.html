@@ -20,6 +20,23 @@
   <link rel="preload" href="/fonts/pricedown.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="./src/style.css" />
   <link rel="stylesheet" href="./src/mobile.css" />
+  <script>
+    (function() {
+      var hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      var isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      var isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent);
+      var isSmall = window.innerWidth <= 1024 || window.innerHeight <= 600;
+      var forceTouch = new URLSearchParams(window.location.search).get('touch') === 'true';
+      if (forceTouch || (hasTouch && (isCoarse || isMobileUA || isSmall))) {
+        document.documentElement.classList.add('is-touch');
+      }
+      if (window.innerWidth > window.innerHeight) {
+        document.documentElement.classList.add('is-landscape');
+      } else {
+        document.documentElement.classList.add('is-portrait');
+      }
+    })();
+  </script>
 </head>
 <body>
   <div id="game-container">
@@ -1441,6 +1458,15 @@
 
   </div>
 
+  <!-- Mobile DevTools Console (activates on iOS / Android when appending ?debug=true or ?eruda=true) -->
+  <script>
+    if (new URLSearchParams(window.location.search).get('debug') === 'true' || new URLSearchParams(window.location.search).get('eruda') === 'true') {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/eruda';
+      s.onload = () => { if (window.eruda) window.eruda.init(); };
+      document.head.appendChild(s);
+    }
+  </script>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

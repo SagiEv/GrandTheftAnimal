@@ -50,20 +50,32 @@ export class InputManager {
       // Handle Player 1 controls (WASD / Space)
       if (e.code === 'KeyA') {
         e.preventDefault();
-        this.trigger('p1_left');
-        if (!this.is1v1Mode) this.trigger('left');
+        if (this.is1v1Mode) {
+          this.trigger('p1_left');
+        } else {
+          this.trigger('left');
+        }
       } else if (e.code === 'KeyD') {
         e.preventDefault();
-        this.trigger('p1_right');
-        if (!this.is1v1Mode) this.trigger('right');
+        if (this.is1v1Mode) {
+          this.trigger('p1_right');
+        } else {
+          this.trigger('right');
+        }
       } else if (e.code === 'KeyW' || e.code === 'Space') {
         e.preventDefault();
-        this.trigger('p1_jump');
-        if (!this.is1v1Mode) this.trigger('jump');
+        if (this.is1v1Mode) {
+          this.trigger('p1_jump');
+        } else {
+          this.trigger('jump');
+        }
       } else if (e.code === 'KeyS') {
         e.preventDefault();
-        this.trigger('p1_slide');
-        if (!this.is1v1Mode) this.trigger('slide');
+        if (this.is1v1Mode) {
+          this.trigger('p1_slide');
+        } else {
+          this.trigger('slide');
+        }
       }
 
       // Handle Player 2 controls (Arrow keys / Numpad 0 / Enter)
@@ -173,13 +185,9 @@ export class InputManager {
           } else {
             // Solo mode
             if (isHorizontal) {
-              const act = isLeft ? 'left' : 'right';
-              this.trigger(act);
-              this.trigger(`p1_${act}`);
+              this.trigger(isLeft ? 'left' : 'right');
             } else {
-              const act = isUp ? 'jump' : 'slide';
-              this.trigger(act);
-              this.trigger(`p1_${act}`);
+              this.trigger(isUp ? 'jump' : 'slide');
             }
           }
         }

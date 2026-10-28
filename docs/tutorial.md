@@ -44,6 +44,7 @@ The game supports responsive controls across both **Desktop Keyboards** and **Mo
 
 > [!TIP]
 > Swipe gestures are evaluated in under 600ms. Quick, light flicks deliver the fastest response!
+> For 1v1 Local Duel mode on touchscreens, the screen splits down the middle: Left half controls Player 1, Right half controls Player 2. See the full [Mobile View & Responsive Architecture Guide](mobile-view.md) for details.
 
 ---
 

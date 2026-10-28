@@ -21,6 +21,10 @@ export class MobileViewport {
     this.rotateOverlay = null;
     this.rotateOverlayText = null;
     this.rotateOverlaySub = null;
+    this.recalibrateTimer = null;
+    this.rafId = null;
+    this.lastCssW = null;
+    this.lastCssH = null;
 
     this.init();
   }
@@ -46,8 +50,12 @@ export class MobileViewport {
       const width = vv ? Math.round(vv.width) : window.innerWidth;
       const height = vv ? Math.round(vv.height) : window.innerHeight;
 
-      document.documentElement.style.setProperty('--app-h', `${height}px`);
-      document.documentElement.style.setProperty('--app-w', `${width}px`);
+      if (width !== this.lastCssW || height !== this.lastCssH) {
+        this.lastCssW = width;
+        this.lastCssH = height;
+        document.documentElement.style.setProperty('--app-h', `${height}px`);
+        document.documentElement.style.setProperty('--app-w', `${width}px`);
+      }
 
       this.updateOrientationClasses();
       this.checkOrientationGate();
@@ -58,39 +66,41 @@ export class MobileViewport {
   }
 
   setupListeners() {
-    const onResizeOrRotate = () => {
-      // iOS Safari requires window.scrollTo(0, 0) and multi-frame recalibration
-      // to dismiss navigation chrome offsets and prevent blank top space
+    const handleViewportChange = (e) => {
+      // Discard synthetic / untrusted events to prevent recursion
+      if (e && e.isTrusted === false) return;
+
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+      }
+      this.rafId = requestAnimationFrame(() => {
+        this.rafId = null;
+        this.updateSizes();
+      });
+    };
+
+    // On mobile orientation change, Safari/Android address bars settle asynchronously
+    const handleOrientationChange = (e) => {
+      if (e && e.isTrusted === false) return;
+
       window.scrollTo(0, 0);
       this.updateSizes();
 
-      requestAnimationFrame(() => {
+      if (this.recalibrateTimer) {
+        clearTimeout(this.recalibrateTimer);
+      }
+      this.recalibrateTimer = setTimeout(() => {
+        this.recalibrateTimer = null;
         window.scrollTo(0, 0);
         this.updateSizes();
-      });
-
-      setTimeout(() => {
-        window.scrollTo(0, 0);
-        this.updateSizes();
-        window.dispatchEvent(new Event('resize'));
-      }, 60);
-
-      setTimeout(() => {
-        this.updateSizes();
-        window.dispatchEvent(new Event('resize'));
-      }, 200);
-
-      setTimeout(() => {
-        this.updateSizes();
-        window.dispatchEvent(new Event('resize'));
-      }, 400);
+      }, 250);
     };
 
-    window.addEventListener('resize', onResizeOrRotate, { passive: true });
-    window.addEventListener('orientationchange', onResizeOrRotate, { passive: true });
+    window.addEventListener('resize', handleViewportChange, { passive: true });
+    window.addEventListener('orientationchange', handleOrientationChange, { passive: true });
 
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', onResizeOrRotate, { passive: true });
+      window.visualViewport.addEventListener('resize', handleViewportChange, { passive: true });
     }
   }
 
@@ -138,9 +148,10 @@ export class MobileViewport {
 
   /**
    * Set active mode for orientation gating:
-   * - 'loading': portrait only on mobile
+   * - 'loading': supports portrait & landscape
    * - '1v1': landscape only
-   * - 'poker': landscape only
+   * - 'poker': landscape only (3D poker game table)
+   * - 'poker-select': supports portrait & landscape (table selection modal)
    * - 'solo': supports portrait & landscape (vertical preferred)
    * - 'lobby': supports portrait & landscape
    */
@@ -153,8 +164,6 @@ export class MobileViewport {
       try {
         if (mode === '1v1' || mode === 'poker') {
           screen.orientation.lock('landscape').catch(() => {});
-        } else if (mode === 'loading') {
-          screen.orientation.lock('portrait').catch(() => {});
         }
       } catch (e) {
         // Silently ignore if not supported or not in fullscreen
@@ -181,12 +190,6 @@ export class MobileViewport {
         needsRotate = true;
         promptTitle = 'ROTATE TO HORIZONTAL (POKER)';
         promptSub = 'Texas Hold\'em high-stakes table requires landscape view.';
-      }
-    } else if (this.currentMode === 'loading') {
-      if (isLandscape) {
-        needsRotate = true;
-        promptTitle = 'ROTATE TO VERTICAL (LOADING)';
-        promptSub = 'Please hold your phone upright during cinematic loading.';
       }
     }
 

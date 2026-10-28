@@ -162,16 +162,16 @@
 /* ----------------------------------------------------------
    2. INSTRUCTION & CONTROL HINTS (Touch vs Desktop)
    ---------------------------------------------------------- */
+
+/* Hide keyboard controls and show swipe guides on mobile / touch */
+:root.is-touch .gta-desktop-instructions,
+:root.is-touch .player-keys-desktop,
 .is-touch .gta-desktop-instructions,
 .is-touch .player-keys-desktop {
   display: none !important;
 }
 
-.gta-mobile-instructions,
-.player-keys-mobile {
-  display: none;
-}
-
+:root.is-touch .gta-mobile-instructions,
 .is-touch .gta-mobile-instructions {
   display: flex !important;
   flex-direction: row;
@@ -179,10 +179,30 @@
   align-items: center;
 }
 
+:root.is-touch .player-keys-mobile,
 .is-touch .player-keys-mobile {
   display: flex !important;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+/* Instant pure CSS media query fallback for touchscreen devices */
+@media (hover: none) and (pointer: coarse) {
+  .gta-desktop-instructions,
+  .player-keys-desktop {
+    display: none !important;
+  }
+  .gta-mobile-instructions {
+    display: flex !important;
+    flex-direction: row;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .player-keys-mobile {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
 }
 
 .is-touch .player-keys-mobile .key-control-row {
@@ -203,10 +223,129 @@
 }
 
 /* ----------------------------------------------------------
+   2.5. GTA IV LOADING SCREEN (Portrait & Landscape Responsive)
+   ---------------------------------------------------------- */
+.is-touch #loading-screen {
+  width: 100% !important;
+  height: var(--app-h, 100vh) !important;
+  max-height: var(--app-h, 100vh) !important;
+  overflow: hidden !important;
+}
+
+/* Portrait Loading Screen */
+.is-touch.is-portrait .gta-title-badge {
+  top: calc(18px + env(safe-area-inset-top, 0px)) !important;
+  left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+}
+
+.is-touch.is-portrait .gta-title-sub {
+  font-size: 0.72rem !important;
+  letter-spacing: 0.25em !important;
+}
+
+.is-touch.is-portrait .gta-title-main {
+  font-size: 2.6rem !important;
+  line-height: 0.95 !important;
+}
+
+.is-touch.is-portrait .gta-title-tag {
+  font-size: 0.7rem !important;
+}
+
+.is-touch.is-portrait .gta-ch-img {
+  height: 74vh !important;
+  max-width: 82vw !important;
+}
+
+.is-touch.is-portrait .gta-bottom-hud {
+  padding: 0.8rem 1.2rem calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.is-touch.is-portrait .gta-hud-inner {
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+}
+
+.is-touch.is-portrait .gta-mobile-instructions {
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.4rem !important;
+}
+
+.is-touch.is-portrait .gta-mobile-instructions .tip-pill {
+  font-size: 0.72rem !important;
+  padding: 0.25rem 0.55rem !important;
+}
+
+.is-touch.is-portrait .gta-action-slot {
+  width: 100% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+.is-touch.is-portrait .gta-start-btn {
+  width: 100% !important;
+  max-width: 320px !important;
+  padding: 0.85rem 1.4rem !important;
+  font-size: 1.05rem !important;
+}
+
+/* Landscape Loading Screen */
+.is-touch.is-landscape .gta-title-badge {
+  top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+  left: calc(20px + env(safe-area-inset-left, 0px)) !important;
+}
+
+.is-touch.is-landscape .gta-title-sub {
+  font-size: 0.65rem !important;
+  letter-spacing: 0.22em !important;
+}
+
+.is-touch.is-landscape .gta-title-main {
+  font-size: 2.1rem !important;
+  line-height: 1.0 !important;
+}
+
+.is-touch.is-landscape .gta-title-tag {
+  font-size: 0.65rem !important;
+}
+
+.is-touch.is-landscape .gta-ch-img {
+  height: 84vh !important;
+  max-width: 48vw !important;
+}
+
+.is-touch.is-landscape .gta-bottom-hud {
+  padding: 0.5rem calc(20px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px)) !important;
+}
+
+.is-touch.is-landscape .gta-hud-inner {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.is-touch.is-landscape .gta-mobile-instructions .tip-pill {
+  font-size: 0.75rem !important;
+  padding: 0.25rem 0.6rem !important;
+}
+
+.is-touch.is-landscape .gta-start-btn {
+  padding: 0.65rem 1.5rem !important;
+  font-size: 0.95rem !important;
+}
+
+/* ----------------------------------------------------------
    3. SOLO GAME HUD & TOUCH (Requirement 1)
    - Hide in-game on-screen buttons tutorial
    - Move music/sfx/pause to bottom-right corner
-   - Keep boss target bar completely unobstructed
+   - Move chips and distance to bottom-left corner in portrait so
+     the boss target bar is 100% unobstructed!
    ---------------------------------------------------------- */
 .is-touch #touch-controls,
 .is-touch .touch-zones,
@@ -247,29 +386,77 @@
   max-width: min(92vw, 400px) !important;
   padding-top: calc(env(safe-area-inset-top, 0px)) !important;
   margin: 0 auto !important;
+  position: relative !important;
+  z-index: 60 !important;
 }
 
-.is-touch .stats-bar {
+/* ==========================================================
+   PORTRAIT SOLO GAME: Chips & Distance at Bottom-Left!
+   Leaves top boss/target status bar completely unobstructed.
+   ========================================================== */
+.is-touch.is-portrait #hud .stats-bar {
+  position: static !important;
+  pointer-events: none !important;
+}
+
+.is-touch.is-portrait #hud #standard-stats-bar .stats-group-left {
+  position: fixed !important;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  left: calc(12px + env(safe-area-inset-left, 0px)) !important;
+  top: auto !important;
+  right: auto !important;
+  z-index: 99 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  pointer-events: auto !important;
+}
+
+.is-touch.is-portrait #hud #standard-stats-bar .stat-badge {
+  padding: 0.35rem 0.65rem !important;
+  border-radius: 12px !important;
+  background: rgba(11, 23, 17, 0.88) !important;
+  border: 1px solid rgba(251, 191, 36, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+.is-touch.is-portrait #hud #standard-stats-bar .stat-badge .stat-label {
+  font-size: 0.55rem !important;
+  letter-spacing: 0.05em !important;
+}
+
+.is-touch.is-portrait #hud #standard-stats-bar .stat-badge .stat-value {
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+}
+
+/* ==========================================================
+   LANDSCAPE SOLO GAME: Standard top-left positioning
+   ========================================================== */
+.is-touch.is-landscape #hud .stats-bar {
   top: calc(8px + env(safe-area-inset-top, 0px)) !important;
-  left: calc(10px + env(safe-area-inset-left, 0px)) !important;
-  right: calc(10px + env(safe-area-inset-right, 0px)) !important;
+  left: calc(14px + env(safe-area-inset-left, 0px)) !important;
+  right: calc(14px + env(safe-area-inset-right, 0px)) !important;
   padding: 0 !important;
 }
 
-.is-touch .stats-group-left {
+.is-touch.is-landscape #hud #standard-stats-bar .stats-group-left {
   gap: 8px !important;
 }
 
-.is-touch .stat-badge {
+.is-touch.is-landscape #hud #standard-stats-bar .stat-badge {
   padding: 0.35rem 0.65rem !important;
   border-radius: 10px !important;
 }
 
-.is-touch .stat-badge .stat-label {
+.is-touch.is-landscape #hud #standard-stats-bar .stat-badge .stat-label {
   font-size: 0.58rem !important;
 }
 
-.is-touch .stat-badge .stat-value {
+.is-touch.is-landscape #hud #standard-stats-bar .stat-badge .stat-value {
   font-size: 0.95rem !important;
 }
 
@@ -282,188 +469,710 @@
 
 /* ----------------------------------------------------------
    4. DEFEAT & VICTORY RESULT SCREENS (Requirement 1)
-   - Title clamp so it doesn't get obscured
-   - Speech bubble inside card flow or above without covering title
-   - Bottom dock placed cleanly without overlapping TRY AGAIN / LOBBY
+   - Portrait: Hero showcased in upper stage, card docked at bottom
+   - Speech bubble overhead with downward pointer tail
+   - Landscape: Horizontal layout cleanly preserved
    ---------------------------------------------------------- */
-.is-touch .result-layer {
+
+/* Portrait Mode (Matches Lobby layout: Hero showcased above, card docked below) */
+.is-touch.is-portrait .result-layer {
+  position: absolute !important;
+  inset: 0 !important;
   display: flex !important;
   flex-direction: column !important;
+  justify-content: space-between !important;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+.is-touch.is-portrait .result-top-bar {
+  display: flex !important;
+  justify-content: flex-end !important;
   align-items: center !important;
-  justify-content: center !important;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)) !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-}
-
-.is-touch .result-top-bar {
-  position: absolute !important;
-  top: calc(8px + env(safe-area-inset-top, 0px)) !important;
-  right: calc(12px + env(safe-area-inset-right, 0px)) !important;
-  z-index: 30;
-}
-
-.is-touch .result-panel {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  transform: none !important;
   width: 100% !important;
-  max-width: min(92vw, 420px) !important;
-  max-height: calc(var(--app-h, 100vh) - 30px) !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-  margin: 0 auto !important;
-  padding: 1.4rem 1.2rem !important;
-  border-radius: 20px !important;
-  box-sizing: border-box;
+  pointer-events: auto !important;
+  z-index: 65 !important;
 }
 
-.is-touch .result-hero-title {
-  font-size: clamp(1.6rem, 5.5vw, 2.3rem) !important;
-  line-height: 1.05 !important;
-  margin: 0.2rem 0 0.5rem 0 !important;
+.is-touch.is-portrait .result-panel {
+  position: absolute !important;
+  top: auto !important;
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 24px) !important;
+  max-width: 390px !important;
+  max-height: calc(var(--app-h, 100vh) * 0.48) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.85rem 0.9rem 0.8rem 0.9rem !important;
+  border-radius: 20px !important;
+  z-index: 55 !important;
+  pointer-events: auto !important;
+  margin: 0 !important;
+}
+
+.is-touch.is-portrait .defeat-panel {
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(239, 68, 68, 0.25) !important;
+}
+
+.is-touch.is-portrait .victory-panel {
+  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(245, 158, 11, 0.25) !important;
+}
+
+.is-touch.is-portrait .result-title-block {
+  margin-bottom: 0.35rem !important;
+  text-align: center !important;
+}
+
+.is-touch.is-portrait .result-title-block .logo-sub {
+  font-size: 0.65rem !important;
+  letter-spacing: 0.12em !important;
+  margin-bottom: 0.12rem !important;
+}
+
+.is-touch.is-portrait .result-hero-title {
+  font-size: 1.65rem !important;
+  line-height: 0.95 !important;
+  margin: 0.15rem 0 0.3rem 0 !important;
   white-space: normal !important;
 }
 
-/* Position speech bubble properly so it never covers the defeat/victory title */
-.is-touch .speech-bubble-container.defeat-bubble,
-.is-touch .speech-bubble-container.victory-bubble {
-  position: relative !important;
-  top: auto !important;
-  right: auto !important;
-  left: auto !important;
-  transform: none !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0.6rem 0 !important;
-  z-index: 10 !important;
+.is-touch.is-portrait .result-status-tag {
+  font-size: 0.68rem !important;
+  padding: 0.22rem 0.55rem !important;
+  line-height: 1.25 !important;
+  display: inline-block !important;
 }
 
-.is-touch .speech-bubble-container.defeat-bubble .speech-bubble,
-.is-touch .speech-bubble-container.victory-bubble .speech-bubble {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box;
-  padding: 0.75rem 0.9rem !important;
+.is-touch.is-portrait .result-stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0.35rem !important;
+  margin-bottom: 0.42rem !important;
 }
 
-.is-touch .speech-bubble-container.defeat-bubble .speech-text,
-.is-touch .speech-bubble-container.victory-bubble .speech-text {
-  font-size: 0.85rem !important;
+.is-touch.is-portrait .result-stat-box {
+  padding: 0.3rem 0.4rem !important;
+  border-radius: 10px !important;
+}
+
+.is-touch.is-portrait .result-stat-label {
+  font-size: 0.58rem !important;
+}
+
+.is-touch.is-portrait .result-stat-num {
+  font-size: 0.92rem !important;
+}
+
+/* Defeat action buttons: Try Again (primary) + Lobby side-by-side */
+.is-touch.is-portrait .defeat-panel .result-actions-group {
+  display: grid !important;
+  grid-template-columns: 1.3fr 1fr !important;
+  gap: 0.42rem !important;
+  margin-bottom: 0.38rem !important;
+}
+
+.is-touch.is-portrait .defeat-panel .result-action-btn {
+  padding: 0.65rem 0.85rem !important;
+  font-size: 0.95rem !important;
+}
+
+.is-touch.is-portrait .defeat-panel .result-secondary-btn {
+  padding: 0.65rem 0.85rem !important;
+  font-size: 0.92rem !important;
+}
+
+/* Victory action buttons: Next Stage (full width) + Replay & Lobby side-by-side */
+.is-touch.is-portrait .victory-panel .result-actions-group {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.42rem !important;
+  margin-bottom: 0.38rem !important;
+}
+
+.is-touch.is-portrait .victory-panel #victory-next-btn {
+  grid-column: 1 / -1 !important;
+  padding: 0.68rem 1rem !important;
+  font-size: 1rem !important;
+}
+
+.is-touch.is-portrait .victory-panel #play-again-btn,
+.is-touch.is-portrait .victory-panel #victory-lobby-btn {
+  grid-column: span 1 !important;
+  padding: 0.46rem 0.6rem !important;
+  font-size: 0.82rem !important;
+}
+
+.is-touch.is-portrait .result-panel .character-badge-pill {
+  margin-top: 0.28rem !important;
+  padding: 0.25rem 0.55rem !important;
+}
+
+.is-touch.is-portrait .result-panel .char-name {
+  font-size: 0.72rem !important;
+}
+
+.is-touch.is-portrait .result-panel .char-rank {
+  font-size: 0.58rem !important;
+}
+
+/* Speech bubbles in portrait defeat/victory: floating cleanly overhead in open stage */
+.is-touch.is-portrait .speech-bubble-container.defeat-bubble,
+.is-touch.is-portrait .speech-bubble-container.victory-bubble {
+  position: absolute !important;
+  top: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 32px) !important;
+  max-width: 360px !important;
+  margin: 0 !important;
+  z-index: 52 !important;
+  pointer-events: auto !important;
+}
+
+.is-touch.is-portrait .speech-bubble-container.defeat-bubble .speech-bubble,
+.is-touch.is-portrait .speech-bubble-container.victory-bubble .speech-bubble {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0.6rem 0.9rem !important;
+  border-radius: 16px !important;
+}
+
+.is-touch.is-portrait .speech-bubble-container.defeat-bubble .speech-speaker-tag,
+.is-touch.is-portrait .speech-bubble-container.victory-bubble .speech-speaker-tag {
+  font-size: 0.66rem !important;
+  padding: 0.15rem 0.5rem !important;
+  margin-bottom: 0.35rem !important;
+}
+
+.is-touch.is-portrait .speech-bubble-container.defeat-bubble .speech-text,
+.is-touch.is-portrait .speech-bubble-container.victory-bubble .speech-text {
+  font-size: 0.88rem !important;
   line-height: 1.35 !important;
 }
 
-.is-touch .speech-bubble-container.defeat-bubble .speech-tail,
-.is-touch .speech-bubble-container.victory-bubble .speech-tail {
-  display: none !important;
+/* Downward speech tails pointing toward hero */
+.is-touch.is-portrait .speech-bubble-container.defeat-bubble .speech-tail {
+  display: block !important;
+  position: absolute !important;
+  bottom: -11px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  border-left: 9px solid transparent !important;
+  border-right: 9px solid transparent !important;
+  border-top: 11px solid rgba(239, 68, 68, 0.7) !important;
 }
 
-/* Result Screen Bottom Dock: Put in flow so it doesn't overlap TRY AGAIN / LOBBY */
-.is-touch .result-layer .lobby-bottom-bar {
-  position: static !important;
-  margin-top: 0.8rem !important;
+.is-touch.is-portrait .speech-bubble-container.defeat-bubble .speech-tail::after {
+  content: '' !important;
+  position: absolute !important;
+  left: -8px !important;
+  top: -13px !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-left: 8px solid transparent !important;
+  border-right: 8px solid transparent !important;
+  border-top: 11px solid rgba(20, 8, 8, 0.98) !important;
+}
+
+.is-touch.is-portrait .speech-bubble-container.victory-bubble .speech-tail {
+  display: block !important;
+  position: absolute !important;
+  bottom: -11px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  border-left: 9px solid transparent !important;
+  border-right: 9px solid transparent !important;
+  border-top: 11px solid var(--color-gold) !important;
+}
+
+.is-touch.is-portrait .speech-bubble-container.victory-bubble .speech-tail::after {
+  content: '' !important;
+  position: absolute !important;
+  left: -8px !important;
+  top: -13px !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-left: 8px solid transparent !important;
+  border-right: 8px solid transparent !important;
+  border-top: 11px solid rgba(8, 20, 13, 0.98) !important;
+}
+
+/* Result screen bottom dock bar in portrait */
+.is-touch.is-portrait .result-layer .lobby-bottom-bar {
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
   width: 100% !important;
+  padding: 0 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px !important;
+  margin: 0 !important;
+  z-index: 60 !important;
   display: flex !important;
-  justify-content: center !important;
-  padding: 0 !important;
+  justify-content: flex-end !important;
 }
 
-.is-touch .result-layer .lobby-dock-right {
+.is-touch.is-portrait .result-layer .lobby-dock-right {
   display: flex !important;
-  flex-direction: row !important;
+  justify-content: space-between !important;
   align-items: center !important;
-  justify-content: center !important;
+  width: 100% !important;
   gap: 8px !important;
-  width: 100% !important;
-  flex-wrap: wrap !important;
 }
 
-.is-touch .result-layer .animal-vault-collection {
-  display: none !important; /* Keep result screen uncluttered */
+.is-touch.is-portrait .result-layer .lobby-coins-badge {
+  flex: 1 !important;
+  padding: 0.42rem 0.75rem !important;
+  min-height: 52px !important;
+  box-sizing: border-box !important;
 }
 
-.is-touch .result-layer .lobby-coins-badge {
-  padding: 0.4rem 0.8rem !important;
+.is-touch.is-portrait .result-layer .lobby-poker-btn {
+  flex: 1.25 !important;
+  padding: 0.42rem 0.75rem !important;
+  min-height: 52px !important;
+  box-sizing: border-box !important;
 }
 
-.is-touch .result-layer .lobby-poker-btn {
-  padding: 0.4rem 0.8rem !important;
-  min-height: 44px !important;
+/* Landscape Mode (Matches PC Browser: Card on Left, Hero in Center, Bubble on Top-Right) */
+.is-touch.is-landscape .result-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
 }
 
-/* Horizontal result view */
+.is-touch.is-landscape .result-top-bar {
+  position: absolute !important;
+  top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+  right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+  z-index: 65 !important;
+  pointer-events: auto !important;
+}
+
 .is-touch.is-landscape .result-panel {
-  max-width: min(92vw, 680px) !important;
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 1rem !important;
-  align-items: center !important;
-  padding: 1rem 1.2rem !important;
+  position: absolute !important;
+  left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: min(44vw, 360px) !important;
+  max-height: calc(var(--app-h, 100vh) - 24px) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.85rem 1rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  border-radius: 20px !important;
+  z-index: 55 !important;
+  pointer-events: auto !important;
+  box-sizing: border-box !important;
+}
+
+.is-touch.is-landscape .defeat-panel {
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(239, 68, 68, 0.25) !important;
+}
+
+.is-touch.is-landscape .victory-panel {
+  border: 1px solid rgba(245, 158, 11, 0.4) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(245, 158, 11, 0.25) !important;
 }
 
 .is-touch.is-landscape .result-title-block {
-  grid-column: 1 / -1;
-  text-align: center;
+  margin-bottom: 0.35rem !important;
+  text-align: left !important;
+}
+
+.is-touch.is-landscape .result-title-block .logo-sub {
+  font-size: 0.62rem !important;
+  letter-spacing: 0.12em !important;
+  margin-bottom: 0.1rem !important;
 }
 
 .is-touch.is-landscape .result-panel .result-hero-title {
-  font-size: 1.5rem !important;
+  font-size: 1.55rem !important;
+  line-height: 0.95 !important;
+  margin: 0.1rem 0 0.25rem 0 !important;
+  white-space: normal !important;
+  text-align: left !important;
+}
+
+.is-touch.is-landscape .result-status-tag {
+  font-size: 0.65rem !important;
+  padding: 0.18rem 0.5rem !important;
+  line-height: 1.25 !important;
+  display: inline-block !important;
+}
+
+.is-touch.is-landscape .result-stats-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0.35rem !important;
+  margin-bottom: 0.42rem !important;
+}
+
+.is-touch.is-landscape .result-stat-box {
+  padding: 0.25rem 0.35rem !important;
+  border-radius: 10px !important;
+}
+
+.is-touch.is-landscape .result-stat-label {
+  font-size: 0.55rem !important;
+}
+
+.is-touch.is-landscape .result-stat-num {
+  font-size: 0.88rem !important;
+}
+
+/* Defeat action buttons: Try Again + Lobby side-by-side */
+.is-touch.is-landscape .defeat-panel .result-actions-group {
+  display: grid !important;
+  grid-template-columns: 1.2fr 1fr !important;
+  gap: 0.4rem !important;
+  margin-bottom: 0.35rem !important;
+}
+
+.is-touch.is-landscape .defeat-panel .result-action-btn {
+  padding: 0.55rem 0.8rem !important;
+  font-size: 0.9rem !important;
+}
+
+.is-touch.is-landscape .defeat-panel .result-secondary-btn {
+  padding: 0.55rem 0.8rem !important;
+  font-size: 0.88rem !important;
+}
+
+/* Victory action buttons: Next Stage (full width) + Replay & Lobby */
+.is-touch.is-landscape .victory-panel .result-actions-group {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.4rem !important;
+  margin-bottom: 0.35rem !important;
+}
+
+.is-touch.is-landscape .victory-panel #victory-next-btn {
+  grid-column: 1 / -1 !important;
+  padding: 0.6rem 0.9rem !important;
+  font-size: 0.95rem !important;
+}
+
+.is-touch.is-landscape .victory-panel #play-again-btn,
+.is-touch.is-landscape .victory-panel #victory-lobby-btn {
+  grid-column: span 1 !important;
+  padding: 0.45rem 0.6rem !important;
+  font-size: 0.82rem !important;
+}
+
+.is-touch.is-landscape .result-panel .character-badge-pill {
+  margin-top: 0.25rem !important;
+  padding: 0.25rem 0.5rem !important;
+}
+
+.is-touch.is-landscape .result-panel .char-name {
+  font-size: 0.7rem !important;
+}
+
+.is-touch.is-landscape .result-panel .char-rank {
+  font-size: 0.55rem !important;
+}
+
+/* Speech bubbles in landscape defeat/victory: centered directly above George */
+.is-touch.is-landscape .speech-bubble-container.defeat-bubble,
+.is-touch.is-landscape .speech-bubble-container.victory-bubble {
+  position: absolute !important;
+  left: 54% !important;
+  right: auto !important;
+  top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+  bottom: auto !important;
+  max-width: min(38vw, 300px) !important;
+  width: max-content !important;
+  transform: translateX(-50%) !important;
+  margin: 0 !important;
+  z-index: 52 !important;
+  pointer-events: auto !important;
+}
+
+.is-touch.is-landscape .speech-bubble-container.defeat-bubble .speech-bubble,
+.is-touch.is-landscape .speech-bubble-container.victory-bubble .speech-bubble {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0.5rem 0.8rem !important;
+  border-radius: 16px !important;
+}
+
+.is-touch.is-landscape .speech-bubble-container.defeat-bubble .speech-speaker-tag,
+.is-touch.is-landscape .speech-bubble-container.victory-bubble .speech-speaker-tag {
+  font-size: 0.65rem !important;
+  padding: 0.12rem 0.45rem !important;
+  margin-bottom: 0.25rem !important;
+}
+
+.is-touch.is-landscape .speech-bubble-container.defeat-bubble .speech-text,
+.is-touch.is-landscape .speech-bubble-container.victory-bubble .speech-text {
+  font-size: 0.82rem !important;
+  line-height: 1.35 !important;
+}
+
+/* Centered downward speech tails pointing directly at George's head */
+.is-touch.is-landscape .speech-bubble-container.defeat-bubble .speech-tail {
+  display: block !important;
+  position: absolute !important;
+  bottom: -10px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  border-left: 9px solid transparent !important;
+  border-right: 9px solid transparent !important;
+  border-top: 10px solid rgba(239, 68, 68, 0.7) !important;
+}
+
+.is-touch.is-landscape .speech-bubble-container.defeat-bubble .speech-tail::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  top: -12px !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-left: 8px solid transparent !important;
+  border-right: 8px solid transparent !important;
+  border-top: 9px solid rgba(20, 8, 8, 0.98) !important;
+}
+
+.is-touch.is-landscape .speech-bubble-container.victory-bubble .speech-tail {
+  display: block !important;
+  position: absolute !important;
+  bottom: -10px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  border-left: 9px solid transparent !important;
+  border-right: 9px solid transparent !important;
+  border-top: 10px solid var(--color-gold) !important;
+}
+
+.is-touch.is-landscape .speech-bubble-container.victory-bubble .speech-tail::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  top: -12px !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-left: 8px solid transparent !important;
+  border-right: 8px solid transparent !important;
+  border-top: 9px solid rgba(8, 20, 13, 0.98) !important;
+}
+
+.is-touch.is-landscape .result-layer .lobby-bottom-bar {
+  position: absolute !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  pointer-events: none !important;
+  z-index: 60 !important;
+}
+
+.is-touch.is-landscape .result-layer .lobby-dock-right {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 6px !important;
+  max-width: min(50vw, 340px) !important;
+  pointer-events: auto !important;
+}
+
+.is-touch.is-landscape .result-layer .animal-vault-collection {
+  display: none !important;
+}
+
+.is-touch.is-landscape .result-layer .lobby-coins-badge {
+  flex: 1 !important;
+  padding: 0.35rem 0.65rem !important;
+  min-height: 42px !important;
+  box-sizing: border-box !important;
+}
+
+.is-touch.is-landscape .result-layer .lobby-poker-btn {
+  flex: 1.25 !important;
+  padding: 0.35rem 0.65rem !important;
+  min-height: 42px !important;
+  box-sizing: border-box !important;
 }
 
 /* ----------------------------------------------------------
    5. LOBBY MENU SCREEN (Vertical & Horizontal, Requirement 1)
    ---------------------------------------------------------- */
+.is-touch.is-portrait .lobby-layer {
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px !important;
+}
+
 .is-touch.is-portrait .lobby-menu-panel {
   position: absolute !important;
-  top: calc(55px + env(safe-area-inset-top, 0px)) !important;
+  top: auto !important;
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  width: calc(100% - 28px) !important;
-  max-width: 380px !important;
-  max-height: calc(var(--app-h, 100vh) - 150px) !important;
+  width: calc(100% - 24px) !important;
+  max-width: 390px !important;
+  max-height: calc(var(--app-h, 100vh) * 0.48) !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
-  padding: 1.2rem 1rem !important;
+  padding: 0.95rem 0.9rem 0.85rem 0.9rem !important;
   border-radius: 20px !important;
+  z-index: 55 !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(16, 185, 129, 0.25) !important;
+}
+
+.is-touch.is-portrait .lobby-title-block {
+  margin-bottom: 0.45rem !important;
+}
+
+.is-touch.is-portrait .logo-sub {
+  font-size: 0.65rem !important;
+  letter-spacing: 0.12em !important;
+  margin-bottom: 0.15rem !important;
 }
 
 .is-touch.is-portrait .lobby-title {
-  font-size: 2.3rem !important;
-  line-height: 0.95 !important;
+  font-size: 1.85rem !important;
+  line-height: 0.92 !important;
+  margin-bottom: 0.35rem !important;
 }
 
-.is-touch.is-portrait .lobby-actions-group .btn {
-  padding: 0.65rem 1rem !important;
-  font-size: 0.95rem !important;
+.is-touch.is-portrait .lobby-target-tag {
+  font-size: 0.68rem !important;
+  padding: 0.22rem 0.55rem !important;
+  line-height: 1.25 !important;
 }
 
-/* Speech bubble in portrait lobby: inside or cleanly above */
+.is-touch.is-portrait .lobby-actions-group {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.42rem !important;
+  margin-bottom: 0.45rem !important;
+}
+
+.is-touch.is-portrait .lobby-play-btn {
+  grid-column: 1 / -1 !important;
+  padding: 0.7rem 1rem !important;
+  font-size: 1.05rem !important;
+}
+
+.is-touch.is-portrait .lobby-1v1-btn {
+  grid-column: 1 / -1 !important;
+  padding: 0.52rem 0.85rem !important;
+  font-size: 0.9rem !important;
+}
+
+.is-touch.is-portrait .lobby-levels-btn,
+.is-touch.is-portrait .lobby-tutorial-btn {
+  grid-column: span 1 !important;
+  padding: 0.46rem 0.6rem !important;
+  font-size: 0.82rem !important;
+}
+
+.is-touch.is-portrait .lobby-panel-footer {
+  margin-top: 0.35rem !important;
+  padding-top: 0.35rem !important;
+  gap: 0.45rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.is-touch.is-portrait .character-badge-pill {
+  flex: 1 !important;
+  padding: 0.28rem 0.55rem !important;
+}
+
+.is-touch.is-portrait .char-name {
+  font-size: 0.72rem !important;
+}
+
+.is-touch.is-portrait .char-rank {
+  font-size: 0.58rem !important;
+}
+
+.is-touch.is-portrait .about-btn {
+  padding: 0.3rem 0.7rem !important;
+  font-size: 0.72rem !important;
+  flex-shrink: 0 !important;
+}
+
+/* Speech bubble in portrait lobby: positioned cleanly above the character in open 3D stage */
 .is-touch.is-portrait #lobby-speech-bubble {
-  position: static !important;
-  width: 100% !important;
-  margin: 0.5rem 0 !important;
-  transform: none !important;
+  position: absolute !important;
+  top: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 32px) !important;
+  max-width: 360px !important;
+  margin: 0 !important;
+  z-index: 52 !important;
+  pointer-events: auto !important;
 }
 
 .is-touch.is-portrait #lobby-speech-bubble .speech-bubble {
   width: 100% !important;
   box-sizing: border-box;
-  padding: 0.65rem 0.85rem !important;
+  padding: 0.6rem 0.9rem !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75), 0 0 20px rgba(245, 158, 11, 0.25) !important;
+}
+
+.is-touch.is-portrait #lobby-speech-bubble .speech-speaker-tag {
+  font-size: 0.66rem !important;
+  padding: 0.15rem 0.5rem !important;
+  margin-bottom: 0.35rem !important;
+}
+
+.is-touch.is-portrait #lobby-speech-bubble .speech-text {
+  font-size: 0.88rem !important;
+  line-height: 1.35 !important;
 }
 
 .is-touch.is-portrait #lobby-speech-bubble .speech-tail {
-  display: none !important;
+  display: block !important;
+  position: absolute !important;
+  bottom: -11px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  border-left: 9px solid transparent !important;
+  border-right: 9px solid transparent !important;
+  border-top: 11px solid var(--color-gold) !important;
+}
+
+.is-touch.is-portrait #lobby-speech-bubble .speech-tail::after {
+  content: '' !important;
+  position: absolute !important;
+  left: -8px !important;
+  top: -13px !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-left: 8px solid transparent !important;
+  border-right: 8px solid transparent !important;
+  border-top: 11px solid rgba(8, 20, 13, 0.98) !important;
 }
 
 /* Bottom bar in portrait lobby */
 .is-touch.is-portrait .lobby-bottom-bar {
-  padding: 0 14px calc(10px + env(safe-area-inset-bottom, 0px)) 14px !important;
+  padding: 0 12px calc(8px + env(safe-area-inset-bottom, 0px)) 12px !important;
+  z-index: 60 !important;
 }
 
 .is-touch.is-portrait .lobby-dock-right {
   display: flex !important;
   justify-content: space-between !important;
+  align-items: center !important;
   width: 100% !important;
   gap: 8px !important;
 }
@@ -474,35 +1183,135 @@
 
 .is-touch.is-portrait .lobby-coins-badge {
   flex: 1;
+  padding: 0.42rem 0.75rem !important;
+  min-height: 52px !important;
+  box-sizing: border-box !important;
 }
 
 .is-touch.is-portrait .lobby-poker-btn {
-  flex: 1.2;
+  flex: 1.25;
+  padding: 0.42rem 0.75rem !important;
+  min-height: 52px !important;
+  box-sizing: border-box !important;
 }
 
-/* Landscape Lobby (Solves Menu Horizontal.PNG) */
+.is-touch.is-portrait .poker-label {
+  font-size: 0.82rem !important;
+}
+
+.is-touch.is-portrait .poker-sub-label {
+  font-size: 0.58rem !important;
+}
+
+.is-touch.is-portrait .poker-badge-tag {
+  font-size: 0.65rem !important;
+  padding: 0.2rem 0.45rem !important;
+}
+
+/* Landscape Lobby: sleek, compact, fits all content including About & Stage without scrolling */
 .is-touch.is-landscape .lobby-menu-panel {
   position: absolute !important;
   left: calc(16px + env(safe-area-inset-left, 0px)) !important;
   top: 50% !important;
   transform: translateY(-50%) !important;
-  width: min(45vw, 360px) !important;
-  max-height: calc(var(--app-h, 100vh) - 24px) !important;
+  width: min(45vw, 350px) !important;
+  max-height: calc(var(--app-h, 100vh) - 16px) !important;
   overflow-y: auto !important;
-  padding: 0.9rem !important;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.6rem 0.85rem !important;
+  border-radius: 18px !important;
+  box-sizing: border-box !important;
+}
+
+.is-touch.is-landscape .lobby-title-block {
+  margin-bottom: 0.25rem !important;
+}
+
+.is-touch.is-landscape .lobby-title-block .logo-sub {
+  font-size: 0.58rem !important;
+  letter-spacing: 0.1em !important;
+  margin-bottom: 0.05rem !important;
 }
 
 .is-touch.is-landscape .lobby-title {
-  font-size: 1.8rem !important;
+  font-size: 1.45rem !important;
+  line-height: 0.92 !important;
+  margin-bottom: 0.15rem !important;
+}
+
+.is-touch.is-landscape .lobby-target-tag {
+  font-size: 0.6rem !important;
+  padding: 0.15rem 0.5rem !important;
+  line-height: 1.2 !important;
+  margin-bottom: 0.35rem !important;
 }
 
 .is-touch.is-landscape .lobby-actions-group {
-  gap: 0.4rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.22rem !important;
+  margin-bottom: 0.35rem !important;
 }
 
 .is-touch.is-landscape .lobby-actions-group .btn {
-  padding: 0.45rem 0.8rem !important;
-  font-size: 0.85rem !important;
+  padding: 0.32rem 0.65rem !important;
+  font-size: 0.78rem !important;
+  border-radius: 10px !important;
+}
+
+.is-touch.is-landscape .lobby-play-btn {
+  padding: 0.42rem 0.75rem !important;
+  font-size: 0.86rem !important;
+}
+
+.is-touch.is-landscape .lobby-panel-footer {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.35rem !important;
+  width: 100% !important;
+  margin-top: 0.1rem !important;
+}
+
+.is-touch.is-landscape .lobby-panel-footer .character-badge-pill {
+  flex: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.35rem !important;
+  padding: 0.2rem 0.45rem !important;
+  border-radius: 10px !important;
+  min-width: 0 !important;
+}
+
+.is-touch.is-landscape .lobby-panel-footer .char-icon {
+  font-size: 1rem !important;
+}
+
+.is-touch.is-landscape .lobby-panel-footer .char-name {
+  font-size: 0.65rem !important;
+  line-height: 1.1 !important;
+}
+
+.is-touch.is-landscape .lobby-panel-footer .char-rank {
+  font-size: 0.55rem !important;
+  line-height: 1.1 !important;
+}
+
+.is-touch.is-landscape .lobby-panel-footer .about-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.25rem !important;
+  padding: 0.24rem 0.55rem !important;
+  border-radius: 10px !important;
+  flex-shrink: 0 !important;
+}
+
+.is-touch.is-landscape .lobby-panel-footer .about-btn-icon {
+  font-size: 0.8rem !important;
+}
+
+.is-touch.is-landscape .lobby-panel-footer .about-btn-label {
+  font-size: 0.65rem !important;
 }
 
 .is-touch.is-landscape #lobby-speech-bubble {
@@ -515,75 +1324,358 @@
 
 .is-touch.is-landscape .lobby-bottom-bar {
   position: absolute !important;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   right: calc(16px + env(safe-area-inset-right, 0px)) !important;
   padding: 0 !important;
+  pointer-events: none !important;
+  z-index: 60 !important;
 }
 
 .is-touch.is-landscape .lobby-dock-right {
-  flex-direction: row !important;
-  gap: 8px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 5px !important;
+  max-width: min(50vw, 340px) !important;
+  pointer-events: auto !important;
+}
+
+.is-touch.is-landscape .animal-vault-collection {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  align-self: flex-end !important;
+  width: auto !important;
+  max-width: 100% !important;
+  padding: 0.24rem 0.55rem !important;
+  border-radius: 12px !important;
+  gap: 0.35rem !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+.is-touch.is-landscape .animal-vault-header {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  gap: 0.25rem !important;
+  padding-right: 0.4rem !important;
+  margin-right: 0.15rem !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
+  white-space: nowrap !important;
+}
+
+.is-touch.is-landscape .animal-vault-icon {
+  font-size: 0.8rem !important;
+  flex-shrink: 0 !important;
+  line-height: 1 !important;
+}
+
+.is-touch.is-landscape .animal-vault-title {
+  font-size: 0.62rem !important;
+  font-weight: 900 !important;
+  white-space: nowrap !important;
+  letter-spacing: 0.06em !important;
+}
+
+.is-touch.is-landscape .animal-vault-badges {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.22rem !important;
+  flex-shrink: 1 !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.is-touch.is-landscape .animal-vault-badges::-webkit-scrollbar {
+  display: none !important;
+}
+
+.is-touch.is-landscape .animal-trophy-pill {
+  padding: 0.08rem 0.28rem !important;
+  font-size: 0.6rem !important;
+  gap: 0.12rem !important;
+  border-radius: 5px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+.is-touch.is-landscape .lobby-coins-badge {
+  flex: 1 !important;
+  padding: 0.35rem 0.65rem !important;
+  min-height: 42px !important;
+  box-sizing: border-box !important;
+}
+
+.is-touch.is-landscape .lobby-poker-btn {
+  flex: 1.25 !important;
+  padding: 0.35rem 0.65rem !important;
+  min-height: 42px !important;
+  box-sizing: border-box !important;
 }
 
 /* ----------------------------------------------------------
    6. 1v1 DUEL MODE (Horizontal Only, Requirement 2)
+   - 2-Column Grid Layout: Players & Objective on Left, Stages on Right
+   - Fits 100% on a single screen without scrolling (Zero-Scroll Guarantee)
    ---------------------------------------------------------- */
 .is-touch .duel-setup-overlay {
-  padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)) !important;
+  box-sizing: border-box !important;
 }
 
 .is-touch .duel-setup-card {
-  width: min(94vw, 820px) !important;
-  max-height: calc(var(--app-h, 100vh) - 16px) !important;
-  padding: 0.9rem 1.2rem !important;
+  display: grid !important;
+  grid-template-columns: 1.12fr 1fr !important;
+  column-gap: 0.65rem !important;
+  row-gap: 0.28rem !important;
+  width: min(96vw, 840px) !important;
+  max-width: 840px !important;
+  max-height: calc(var(--app-h, 100vh) - 12px) !important;
+  padding: 0.5rem 0.8rem !important;
+  border-radius: 16px !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
+  box-sizing: border-box !important;
+}
+
+.is-touch .duel-setup-header {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding-bottom: 0.2rem !important;
+  margin-bottom: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.is-touch .duel-setup-header .duel-sub {
+  font-size: 0.55rem !important;
+  letter-spacing: 0.1em !important;
 }
 
 .is-touch .duel-setup-header .duel-main-title {
-  font-size: 1.35rem !important;
+  font-size: 1.05rem !important;
+  line-height: 1 !important;
 }
 
+.is-touch .duel-header-right {
+  gap: 0.35rem !important;
+}
+
+.is-touch .duel-header-right .audio-btn,
+.is-touch .duel-header-right .close-modal-btn {
+  width: 26px !important;
+  height: 26px !important;
+  font-size: 0.75rem !important;
+}
+
+/* Left Column Top: Objective & Rules Banner */
 .is-touch .duel-objective-banner {
-  padding: 0.4rem 0.8rem !important;
-  margin-bottom: 0.5rem !important;
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 0.22rem 0.5rem !important;
+  gap: 0.4rem !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+}
+
+.is-touch .duel-obj-icon {
+  font-size: 1.1rem !important;
 }
 
 .is-touch .duel-obj-title {
-  font-size: 0.72rem !important;
+  font-size: 0.58rem !important;
+  letter-spacing: 0.08em !important;
 }
 
 .is-touch .duel-obj-desc {
-  font-size: 0.78rem !important;
+  margin: 0.06rem 0 0.12rem 0 !important;
+  gap: 0.02rem !important;
+}
+
+.is-touch .duel-obj-line {
+  font-size: 0.65rem !important;
+  line-height: 1.15 !important;
 }
 
 .is-touch .duel-rules-row {
   display: flex !important;
   flex-wrap: wrap !important;
-  gap: 0.35rem !important;
+  gap: 0.2rem !important;
 }
 
 .is-touch .duel-rules-row .rule-chip {
-  font-size: 0.65rem !important;
-  padding: 0.15rem 0.45rem !important;
+  font-size: 0.56rem !important;
+  padding: 0.06rem 0.32rem !important;
+  line-height: 1.1 !important;
 }
 
+/* Left Column Bottom: Players Showcase & Controls */
 .is-touch .duel-players-showcase-row {
-  gap: 0.6rem !important;
-  margin-bottom: 0.6rem !important;
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 0.3rem !important;
+  margin: 0 !important;
 }
 
 .is-touch .duel-player-setup-card {
-  padding: 0.6rem 0.8rem !important;
+  flex: 1 !important;
+  padding: 0.28rem 0.45rem !important;
+  gap: 0.18rem !important;
+  border-radius: 9px !important;
+  min-width: 0 !important;
+}
+
+.is-touch .player-setup-badge {
+  gap: 0.25rem !important;
+}
+
+.is-touch .player-setup-icon {
+  font-size: 0.9rem !important;
+}
+
+.is-touch .player-setup-tag {
+  font-size: 0.52rem !important;
+  letter-spacing: 0.08em !important;
+}
+
+.is-touch .player-setup-name {
+  font-size: 0.75rem !important;
+  line-height: 1 !important;
+}
+
+.is-touch .player-keys-mobile {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.15rem !important;
+}
+
+.is-touch .player-keys-mobile .key-control-row {
+  padding: 0.08rem 0.28rem !important;
+  gap: 0.2rem !important;
+  border-radius: 4px !important;
+}
+
+.is-touch .player-keys-mobile .keys-pill {
+  font-size: 0.6rem !important;
+  padding: 0.06rem 0.25rem !important;
+  line-height: 1.1 !important;
+}
+
+.is-touch .player-keys-mobile .key-action-label {
+  font-size: 0.55rem !important;
+}
+
+.is-touch .duel-vs-emblem {
+  width: 22px !important;
+  height: 22px !important;
+  align-self: center !important;
+}
+
+.is-touch .duel-vs-emblem .vs-text {
+  font-size: 0.7rem !important;
+}
+
+/* Right Column: Stage Selector spanning rows 2 & 3 */
+.is-touch .duel-stage-select-box {
+  grid-column: 2 !important;
+  grid-row: 2 / span 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 0.22rem !important;
+  margin: 0 !important;
+  height: 100% !important;
+  min-width: 0 !important;
+}
+
+.is-touch .stage-select-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 0.25rem !important;
+}
+
+.is-touch .stage-select-title {
+  font-size: 0.56rem !important;
+  letter-spacing: 0.06em !important;
+}
+
+.is-touch .selected-stage-tag {
+  font-size: 0.58rem !important;
+  padding: 0.06rem 0.32rem !important;
 }
 
 .is-touch .duel-stages-grid {
-  gap: 0.45rem !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 0.22rem !important;
+  flex: 1 !important;
 }
 
 .is-touch .duel-stage-card {
-  padding: 0.4rem 0.6rem !important;
-  min-width: 100px !important;
+  padding: 0.18rem 0.25rem !important;
+  min-width: 0 !important;
+  gap: 0.06rem !important;
+  border-radius: 7px !important;
+  justify-content: center !important;
+}
+
+.is-touch .duel-stage-icon {
+  font-size: 0.95rem !important;
+  line-height: 1 !important;
+}
+
+.is-touch .duel-stage-lvl {
+  font-size: 0.52rem !important;
+  line-height: 1 !important;
+}
+
+.is-touch .duel-stage-name {
+  font-size: 0.52rem !important;
+  line-height: 1.05 !important;
+}
+
+.is-touch .duel-stage-hp {
+  font-size: 0.48rem !important;
+  line-height: 1 !important;
+}
+
+/* Bottom Row: Footer Actions (Always Visible, Zero Scroll) */
+.is-touch .duel-footer-actions {
+  grid-column: 1 / -1 !important;
+  grid-row: 4 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0.55rem !important;
+  margin-top: 0.12rem !important;
+  padding-top: 0.18rem !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.is-touch .duel-launch-btn {
+  padding: 0.36rem 1.3rem !important;
+  font-size: 0.85rem !important;
+  letter-spacing: 0.06em !important;
+  border-radius: 10px !important;
+}
+
+.is-touch .duel-back-btn {
+  padding: 0.32rem 0.9rem !important;
+  font-size: 0.78rem !important;
+  border-radius: 10px !important;
 }
 
 /* 1v1 Split Screen Touch Zones Indicator during duel */
@@ -751,16 +1843,93 @@
   font-size: 0.75rem !important;
 }
 
-/* Poker Matchmaker Modal (Table Selection in Landscape) */
+/* Poker Matchmaker Modal (Table Selection in Portrait & Landscape) */
 .is-touch .poker-match-card {
-  width: min(94vw, 760px) !important;
   max-height: calc(var(--app-h, 100vh) - 20px) !important;
-  padding: 0.8rem 1.2rem !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
 }
 
+.is-touch.is-portrait .poker-match-card {
+  width: min(95vw, 450px) !important;
+  padding: 0.85rem 0.95rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.6rem !important;
+}
+
+.is-touch.is-portrait .poker-match-header .result-title {
+  font-size: 1.15rem !important;
+}
+
+.is-touch.is-portrait .poker-bankroll-ribbon {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.45rem 0.75rem !important;
+  padding: 0.45rem 0.7rem !important;
+}
+
+.is-touch.is-portrait .bankroll-stat-box {
+  flex: 1 1 42% !important;
+}
+
+.is-touch.is-portrait .trophies-shelf-box {
+  width: 100% !important;
+  flex: 1 1 100% !important;
+  min-width: 0 !important;
+  border-left: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  padding-left: 0 !important;
+  padding-top: 0.35rem !important;
+}
+
+.is-touch.is-portrait .poker-tables-grid {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 0.45rem !important;
+}
+
+.is-touch.is-portrait .poker-table-card {
+  padding: 0.45rem 0.6rem !important;
+}
+
+.is-touch.is-portrait .table-name {
+  font-size: 0.82rem !important;
+}
+
+.is-touch.is-portrait .table-sub {
+  font-size: 0.55rem !important;
+}
+
+.is-touch.is-portrait .poker-wager-drawer {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.55rem !important;
+  padding: 0.65rem 0.8rem !important;
+}
+
+.is-touch.is-portrait .drawer-cta-col {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 0.8rem !important;
+  margin-top: 0.2rem !important;
+}
+
+.is-touch.is-portrait .starting-stack-box {
+  flex: 1 !important;
+}
+
+.is-touch.is-portrait .poker-enter-table-btn {
+  flex: 1.25 !important;
+  padding: 0.65rem 0.9rem !important;
+  font-size: 0.92rem !important;
+}
+
 .is-touch.is-landscape .poker-match-card {
+  width: min(94vw, 760px) !important;
+  padding: 0.8rem 1.2rem !important;
   display: grid !important;
   grid-template-columns: 1.2fr 1fr !important;
   gap: 0.8rem !important;

@@ -74,6 +74,7 @@ export class PokerMatchmakerUI {
 
     if (this.enterTableBtn) {
       this.enterTableBtn.addEventListener('click', () => {
+        if (Date.now() - (this.openedAt || 0) < 250) return;
         if (!this.selectedTier || !this.onEnterTableCallback) return;
         const pledgedCopy = { ...this.pledgedAnimals };
         const cashBuyIn = this.selectedCash;
@@ -118,12 +119,14 @@ export class PokerMatchmakerUI {
     this.setupWagerDrawer();
 
     if (this.modal) {
+      this.openedAt = Date.now();
       this.modal.classList.remove('hidden');
-      mobileViewport.setMode('poker');
+      mobileViewport.setMode('poker-select');
     }
   }
 
   close(toTable = false) {
+    if (Date.now() - (this.openedAt || 0) < 250) return;
     if (this.modal) {
       this.modal.classList.add('hidden');
     }
@@ -213,6 +216,7 @@ export class PokerMatchmakerUI {
 
       if (isAffordable) {
         card.addEventListener('click', () => {
+          if (Date.now() - (this.openedAt || 0) < 250) return;
           this.selectedTier = tier;
           this.renderTables();
           this.setupWagerDrawer();

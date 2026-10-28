@@ -1238,6 +1238,7 @@ export class TutorialModal {
 
   open(onCloseCallback = null) {
     this.isOpen = true;
+    this.openedAt = Date.now();
     this.onCloseCallback = onCloseCallback;
     if (this.modal) {
       this.modal.classList.remove('hidden');
@@ -1261,6 +1262,7 @@ export class TutorialModal {
   }
 
   close() {
+    if (Date.now() - (this.openedAt || 0) < 250) return;
     this.isOpen = false;
     if (this.modal) {
       this.modal.classList.add('hidden');

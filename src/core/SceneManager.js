@@ -30,12 +30,20 @@ export class SceneManager {
     this.isDuelSetup = false;
     this.lobbyCameraPos = new THREE.Vector3(0.5, 1.45, 3.3);
     this.lobbyLookTarget = new THREE.Vector3(-0.15, 1.15, 0);
+    this.lobbyPortraitCameraPos = new THREE.Vector3(0, 1.45, 3.25);
+    this.lobbyPortraitLookTarget = new THREE.Vector3(0, 1.25, 0);
     this.duelSetupCameraPos = new THREE.Vector3(0, 1.35, 4.5);
     this.duelSetupLookTarget = new THREE.Vector3(0, 1.05, 0.4);
 
     // Screen Shake
     this.shakeIntensity = 0;
     this.shakeDecay = 5;
+
+    // Device profile detection for optimized mobile GPU buffers
+    this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    this.currentPixelRatio = Math.min(window.devicePixelRatio || 1, this.isTouchDevice ? 1.5 : 2);
+    this.resizeRaf = null;
+    this._forceResizeNext = false;
 
     // Renderer with ACES Filmic Tone Mapping for rich sky dynamics
     this.renderer = new THREE.WebGLRenderer({
@@ -44,7 +52,7 @@ export class SceneManager {
       powerPreference: 'high-performance'
     });
     this.renderer.setSize(this.width, this.height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(this.currentPixelRatio);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -72,12 +80,13 @@ export class SceneManager {
     this.hemiLight.position.set(0, 50, 0);
     this.scene.add(this.hemiLight);
 
-    // Directional Sunlight with real-time shadow map
+    // Directional Sunlight with real-time shadow map (adaptive resolution: 1024 on mobile to save VRAM, 2048 on desktop)
+    const shadowMapSize = this.isTouchDevice ? 1024 : 2048;
     this.sunLight = new THREE.DirectionalLight(0xfffae0, 2.8);
     this.sunLight.position.set(16, 40, 12);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.width = 2048;
-    this.sunLight.shadow.mapSize.height = 2048;
+    this.sunLight.shadow.mapSize.width = shadowMapSize;
+    this.sunLight.shadow.mapSize.height = shadowMapSize;
     this.sunLight.shadow.camera.near = 0.5;
     this.sunLight.shadow.camera.far = 130;
     this.sunLight.shadow.bias = -0.0005;
@@ -278,13 +287,39 @@ export class SceneManager {
 
   set1v1Mode(enable) {
     this.is1v1Mode = !!enable;
-    this.handleResize();
+    this._forceResizeNext = true;
+    this.applyResize();
   }
 
   handleResize() {
+    if (this.resizeRaf) {
+      cancelAnimationFrame(this.resizeRaf);
+    }
+    this.resizeRaf = requestAnimationFrame(() => {
+      this.resizeRaf = null;
+      this.applyResize();
+    });
+  }
+
+  applyResize() {
     const vv = window.visualViewport;
-    this.width = vv ? Math.round(vv.width) : window.innerWidth;
-    this.height = vv ? Math.round(vv.height) : window.innerHeight;
+    const newWidth = vv ? Math.round(vv.width) : window.innerWidth;
+    const newHeight = vv ? Math.round(vv.height) : window.innerHeight;
+    const targetPixelRatio = Math.min(window.devicePixelRatio || 1, this.isTouchDevice ? 1.5 : 2);
+
+    const aspectChanged = this.width !== newWidth || this.height !== newHeight;
+    const dprChanged = this.currentPixelRatio !== targetPixelRatio;
+
+    // Skip redundant WebGL surface reallocation if metrics have not changed
+    if (!aspectChanged && !dprChanged && !this._forceResizeNext) {
+      return;
+    }
+    this._forceResizeNext = false;
+
+    this.width = newWidth;
+    this.height = newHeight;
+    this.currentPixelRatio = targetPixelRatio;
+
     if (this.is1v1Mode && !this.isLobby && !this.isDuelSetup) {
       this.camera.aspect = (this.width * 0.5) / this.height;
       if (this.camera2) this.camera2.aspect = (this.width * 0.5) / this.height;
@@ -295,7 +330,7 @@ export class SceneManager {
     this.camera.updateProjectionMatrix();
     if (this.camera2) this.camera2.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(targetPixelRatio);
   }
 
   triggerShake(intensity = 0.35) {
@@ -306,8 +341,11 @@ export class SceneManager {
     this.isLobby = enable;
     if (enable) {
       if (snap) {
-        this.camera.position.copy(this.lobbyCameraPos);
-        this.camera.lookAt(this.lobbyLookTarget);
+        const isPortrait = this.width < this.height;
+        const targetPos = isPortrait ? this.lobbyPortraitCameraPos : this.lobbyCameraPos;
+        const targetLook = isPortrait ? this.lobbyPortraitLookTarget : this.lobbyLookTarget;
+        this.camera.position.copy(targetPos);
+        this.camera.lookAt(targetLook);
         if (this.sky) {
           this.sky.position.copy(this.camera.position);
         }
@@ -366,9 +404,12 @@ export class SceneManager {
       return;
     }
     if (this.isLobby) {
-      // Smoothly frame character big on the right side of screen in lobby
-      this.camera.position.lerp(this.lobbyCameraPos, 5 * delta);
-      this.camera.lookAt(this.lobbyLookTarget);
+      const isPortrait = this.width < this.height;
+      const targetPos = isPortrait ? this.lobbyPortraitCameraPos : this.lobbyCameraPos;
+      const targetLook = isPortrait ? this.lobbyPortraitLookTarget : this.lobbyLookTarget;
+      // Smoothly frame character in lobby (centered in portrait, on right side in landscape/desktop)
+      this.camera.position.lerp(targetPos, 5 * delta);
+      this.camera.lookAt(targetLook);
       if (this.sky) {
         this.sky.position.copy(this.camera.position);
       }
