@@ -40,7 +40,10 @@ export class SceneManager {
     this.shakeDecay = 5;
 
     // Device profile detection for optimized mobile GPU buffers
-    this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Silk|Windows Phone|BlackBerry/i.test(navigator.userAgent) ||
+                       (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !window.MSStream);
+    const forceTouch = typeof window !== 'undefined' && window.location && new URLSearchParams(window.location.search).get('touch') === 'true';
+    this.isTouchDevice = forceTouch || isMobileUA;
     this.currentPixelRatio = Math.min(window.devicePixelRatio || 1, this.isTouchDevice ? 1.5 : 2);
     this.resizeRaf = null;
     this._forceResizeNext = false;

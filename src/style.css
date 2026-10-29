@@ -361,11 +361,21 @@ html {
 
 /* Default PC Desktop: Show keyboard hints, hide touch gestures */
 .gta-desktop-instructions {
-  display: flex;
+  display: flex !important;
 }
 
 .gta-mobile-instructions {
-  display: none;
+  display: none !important;
+}
+
+:root:not(.is-touch) .gta-mobile-instructions,
+:root.is-desktop .gta-mobile-instructions {
+  display: none !important;
+}
+
+:root:not(.is-touch) .gta-desktop-instructions,
+:root.is-desktop .gta-desktop-instructions {
+  display: flex !important;
 }
 
 .gta-bottom-hud .instructions-preview .tip-pill,
@@ -1405,9 +1415,14 @@ button *,
 }
 
 @media (max-width: 768px) {
-  .touch-zones {
+  :root.is-touch .touch-zones {
     display: flex;
   }
+}
+
+:root:not(.is-touch) .touch-zones,
+:root.is-desktop .touch-zones {
+  display: none !important;
 }
 
 /* RESULT SCREENS (GAME OVER & VICTORY - LOBBY THEME) */

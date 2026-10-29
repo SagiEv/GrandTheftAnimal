@@ -215,19 +215,34 @@
   gap: 0.35rem;
 }
 
-/* Instant pure CSS media query fallback for touchscreen devices */
+/* Ensure desktop / PC browsers ALWAYS show keyboard guides and NEVER show swipe guides */
+:root:not(.is-touch) .gta-mobile-instructions,
+:root:not(.is-touch) .player-keys-mobile,
+:root.is-desktop .gta-mobile-instructions,
+:root.is-desktop .player-keys-mobile {
+  display: none !important;
+}
+
+:root:not(.is-touch) .gta-desktop-instructions,
+:root:not(.is-touch) .player-keys-desktop,
+:root.is-desktop .gta-desktop-instructions,
+:root.is-desktop .player-keys-desktop {
+  display: flex !important;
+}
+
+/* Instant pure CSS media query fallback for touchscreen devices (applies only if not confirmed desktop) */
 @media (hover: none) and (pointer: coarse) {
-  .gta-desktop-instructions,
-  .player-keys-desktop {
+  :root.is-touch .gta-desktop-instructions,
+  :root.is-touch .player-keys-desktop {
     display: none !important;
   }
-  .gta-mobile-instructions {
+  :root.is-touch .gta-mobile-instructions {
     display: flex !important;
     flex-direction: row;
     gap: 0.5rem;
     align-items: center;
   }
-  .player-keys-mobile {
+  :root.is-touch .player-keys-mobile {
     display: flex !important;
     flex-direction: column;
     gap: 0.35rem;

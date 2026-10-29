@@ -22,18 +22,23 @@
   <link rel="stylesheet" href="./src/mobile.css" />
   <script>
     (function() {
-      var hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-      var isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      var isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent);
-      var isSmall = window.innerWidth <= 1024 || window.innerHeight <= 600;
       var forceTouch = new URLSearchParams(window.location.search).get('touch') === 'true';
-      if (forceTouch || (hasTouch && (isCoarse || isMobileUA || isSmall))) {
+      var isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Silk|Windows Phone|BlackBerry/i.test(navigator.userAgent) ||
+                       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !window.MSStream);
+      var isTouch = forceTouch || isMobileUA;
+      if (isTouch) {
         document.documentElement.classList.add('is-touch');
+        document.documentElement.classList.remove('is-desktop');
+      } else {
+        document.documentElement.classList.remove('is-touch');
+        document.documentElement.classList.add('is-desktop');
       }
       if (window.innerWidth > window.innerHeight) {
         document.documentElement.classList.add('is-landscape');
+        document.documentElement.classList.remove('is-portrait');
       } else {
         document.documentElement.classList.add('is-portrait');
+        document.documentElement.classList.remove('is-landscape');
       }
     })();
   </script>

@@ -10,13 +10,11 @@
 
 export class MobileViewport {
   constructor() {
-    const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-    const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Silk/i.test(navigator.userAgent);
-    const isSmall = window.innerWidth <= 1024 || window.innerHeight <= 600;
     const forceTouch = typeof window !== 'undefined' && window.location && new URLSearchParams(window.location.search).get('touch') === 'true';
+    const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Silk|Windows Phone|BlackBerry/i.test(navigator.userAgent) ||
+                       (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1 && !window.MSStream);
 
-    this.isTouch = forceTouch || (hasTouch && (isCoarse || isMobileUA || isSmall));
+    this.isTouch = forceTouch || isMobileUA;
     this.currentMode = 'lobby'; // 'loading', 'lobby', 'solo', '1v1', 'poker'
     this.rotateOverlay = null;
     this.rotateOverlayText = null;
@@ -32,6 +30,10 @@ export class MobileViewport {
   init() {
     if (this.isTouch) {
       document.documentElement.classList.add('is-touch');
+      document.documentElement.classList.remove('is-desktop');
+    } else {
+      document.documentElement.classList.remove('is-touch');
+      document.documentElement.classList.add('is-desktop');
     }
 
     this.setupViewportUnits();
