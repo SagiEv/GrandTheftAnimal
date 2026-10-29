@@ -9,6 +9,7 @@ Welcome to the central documentation hub for **Grand Theft Animal (GTA)**, a hig
 ### 1. 🏗️ Architecture & Core Engine
 Deep-dive into the Three.js rendering pipeline, component hierarchy, audio system, and performance architecture.
 - **[Architecture Guide](architecture.md)** — High-level engine structure, module topology, asset loaders, Web Audio pipeline, and UI layering.
+- **[Mobile View & Responsive Architecture](mobile-view.md)** — Comprehensive guide to the responsive mobile engine: portrait/landscape mode rules, 3D camera recalibration, zero-scroll modal layouts, touch swipe engine, and ghost-click elimination.
 - **[Game Logic & State Machine](logic.md)** — State transitions (`LOADING` ➔ `LOBBY` ➔ `PLAYING` ➔ `PAUSED` ➔ `GAMEOVER` / `VICTORY`), speed scaling formulas, chunk recycling, and collision matrices.
 
 ---

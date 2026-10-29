@@ -350,7 +350,6 @@ html {
 /* OVERRIDE INSTRUCTIONS CONTAINER SPECIFICALLY IN GTA HUD */
 .gta-bottom-hud .instructions-preview,
 .gta-bottom-hud .gta-instructions {
-  display: flex !important;
   flex-direction: row !important;
   gap: 0.5rem !important;
   align-items: center !important;
@@ -358,6 +357,25 @@ html {
   background: transparent !important;
   padding: 0 !important;
   border: none !important;
+}
+
+/* Default PC Desktop: Show keyboard hints, hide touch gestures */
+.gta-desktop-instructions {
+  display: flex !important;
+}
+
+.gta-mobile-instructions {
+  display: none !important;
+}
+
+:root:not(.is-touch) .gta-mobile-instructions,
+:root.is-desktop .gta-mobile-instructions {
+  display: none !important;
+}
+
+:root:not(.is-touch) .gta-desktop-instructions,
+:root.is-desktop .gta-desktop-instructions {
+  display: flex !important;
 }
 
 .gta-bottom-hud .instructions-preview .tip-pill,
@@ -1397,9 +1415,14 @@ button *,
 }
 
 @media (max-width: 768px) {
-  .touch-zones {
+  :root.is-touch .touch-zones {
     display: flex;
   }
+}
+
+:root:not(.is-touch) .touch-zones,
+:root.is-desktop .touch-zones {
+  display: none !important;
 }
 
 /* RESULT SCREENS (GAME OVER & VICTORY - LOBBY THEME) */
@@ -2756,8 +2779,7 @@ button *,
   pointer-events: auto;
   cursor: pointer;
   transform-origin: left bottom;
-  animation: speechBubblePop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  transition: transform 0.2s ease, opacity 0.3s ease;
+  transition: opacity 0.25s ease;
 }
 
 .speech-bubble-container.hidden {
@@ -2777,6 +2799,8 @@ button *,
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8), 0 0 25px rgba(245, 158, 11, 0.25);
   backdrop-filter: blur(16px);
   user-select: none;
+  transform-origin: left bottom;
+  animation: speechBubblePop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 /* Speaker tag header */
@@ -2892,6 +2916,24 @@ button *,
   }
 }
 
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes speechBubbleFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Responsive adjustments for speech bubble and panels */
 @media (max-width: 1024px) {
   .speech-bubble-container {
@@ -2911,6 +2953,7 @@ button *,
     transform-origin: center center;
     width: min(420px, 92vw);
     max-width: 92vw;
+    animation: panelFadeIn 0.25s ease-out !important;
   }
 
   .speech-bubble-container {

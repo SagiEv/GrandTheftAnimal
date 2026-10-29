@@ -1,4 +1,4 @@
-// Input manager supporting Keyboard (WASD/Arrows/Space) and Touch gestures (Swipes)
+// Input manager supporting Keyboard (WASD/Arrows/Space) and Multi-touch gestures (Split-screen Swipes)
 export class InputManager {
   constructor() {
     this.callbacks = {
@@ -16,10 +16,8 @@ export class InputManager {
       p2_slide: []
     };
 
-    this.touchStartX = 0;
-    this.touchStartY = 0;
-    this.touchStartTime = 0;
-    this.swipeThreshold = 35; // pixels
+    this.activeTouches = new Map();
+    this.swipeThreshold = 30; // pixels
     this.enabled = true;
     this.is1v1Mode = false;
 
@@ -29,6 +27,7 @@ export class InputManager {
 
   set1v1Mode(enabled) {
     this.is1v1Mode = !!enabled;
+    this.activeTouches.clear();
   }
 
   on(action, callback) {
@@ -51,20 +50,32 @@ export class InputManager {
       // Handle Player 1 controls (WASD / Space)
       if (e.code === 'KeyA') {
         e.preventDefault();
-        this.trigger('p1_left');
-        if (!this.is1v1Mode) this.trigger('left');
+        if (this.is1v1Mode) {
+          this.trigger('p1_left');
+        } else {
+          this.trigger('left');
+        }
       } else if (e.code === 'KeyD') {
         e.preventDefault();
-        this.trigger('p1_right');
-        if (!this.is1v1Mode) this.trigger('right');
+        if (this.is1v1Mode) {
+          this.trigger('p1_right');
+        } else {
+          this.trigger('right');
+        }
       } else if (e.code === 'KeyW' || e.code === 'Space') {
         e.preventDefault();
-        this.trigger('p1_jump');
-        if (!this.is1v1Mode) this.trigger('jump');
+        if (this.is1v1Mode) {
+          this.trigger('p1_jump');
+        } else {
+          this.trigger('jump');
+        }
       } else if (e.code === 'KeyS') {
         e.preventDefault();
-        this.trigger('p1_slide');
-        if (!this.is1v1Mode) this.trigger('slide');
+        if (this.is1v1Mode) {
+          this.trigger('p1_slide');
+        } else {
+          this.trigger('slide');
+        }
       }
 
       // Handle Player 2 controls (Arrow keys / Numpad 0 / Enter)
@@ -102,48 +113,98 @@ export class InputManager {
 
   setupTouch() {
     window.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        this.touchStartX = e.touches[0].clientX;
-        this.touchStartY = e.touches[0].clientY;
-        this.touchStartTime = Date.now();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
+
+        // If touching an interactive UI element, do not treat as swipe gesture
+        if (touch.target && touch.target.closest && touch.target.closest('button, .icon-btn, input, .audio-btn, .close-modal-btn')) {
+          continue;
+        }
+
+        const startX = touch.clientX;
+        const startY = touch.clientY;
+        const startTime = Date.now();
+
+        let player = 'solo';
+        if (this.is1v1Mode) {
+          // Left half -> Player 1 (George), Right half -> Player 2 (Karako)
+          player = startX < (window.innerWidth / 2) ? 'p1' : 'p2';
+        }
+
+        this.activeTouches.set(touch.identifier, {
+          startX,
+          startY,
+          startTime,
+          player
+        });
       }
     }, { passive: true });
 
     window.addEventListener('touchend', (e) => {
-      if (!this.enabled) return;
-      if (e.changedTouches.length === 0) return;
+      if (!this.enabled) {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          this.activeTouches.delete(e.changedTouches[i].identifier);
+        }
+        return;
+      }
 
-      const deltaX = e.changedTouches[0].clientX - this.touchStartX;
-      const deltaY = e.changedTouches[0].clientY - this.touchStartY;
-      const elapsed = Date.now() - this.touchStartTime;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const touch = e.changedTouches[i];
+        const record = this.activeTouches.get(touch.identifier);
+        if (!record) continue;
 
-      // Ensure it's a quick gesture (under 600ms)
-      if (elapsed > 600) return;
+        const deltaX = touch.clientX - record.startX;
+        const deltaY = touch.clientY - record.startY;
+        const elapsed = Date.now() - record.startTime;
 
-      const absX = Math.abs(deltaX);
-      const absY = Math.abs(deltaY);
+        this.activeTouches.delete(touch.identifier);
 
-      if (Math.max(absX, absY) > this.swipeThreshold) {
-        if (absX > absY) {
-          // Horizontal swipe
-          if (deltaX < 0) {
-            this.trigger('left');
+        // Discard slow drags (over 700ms)
+        if (elapsed > 700) continue;
+
+        const absX = Math.abs(deltaX);
+        const absY = Math.abs(deltaY);
+
+        if (Math.max(absX, absY) >= this.swipeThreshold) {
+          const isHorizontal = absX > absY;
+          const isLeft = deltaX < 0;
+          const isUp = deltaY < 0;
+
+          if (record.player === 'p1') {
+            if (isHorizontal) {
+              this.trigger(isLeft ? 'p1_left' : 'p1_right');
+            } else {
+              this.trigger(isUp ? 'p1_jump' : 'p1_slide');
+            }
+          } else if (record.player === 'p2') {
+            if (isHorizontal) {
+              this.trigger(isLeft ? 'p2_left' : 'p2_right');
+            } else {
+              this.trigger(isUp ? 'p2_jump' : 'p2_slide');
+            }
           } else {
-            this.trigger('right');
-          }
-        } else {
-          // Vertical swipe
-          if (deltaY < 0) {
-            this.trigger('jump');
-          } else {
-            this.trigger('slide');
+            // Solo mode
+            if (isHorizontal) {
+              this.trigger(isLeft ? 'left' : 'right');
+            } else {
+              this.trigger(isUp ? 'jump' : 'slide');
+            }
           }
         }
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchcancel', (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        this.activeTouches.delete(e.changedTouches[i].identifier);
       }
     }, { passive: true });
   }
 
   setEnabled(val) {
     this.enabled = val;
+    if (!val) {
+      this.activeTouches.clear();
+    }
   }
 }

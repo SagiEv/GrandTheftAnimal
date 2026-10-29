@@ -214,11 +214,6 @@ export class UIManager {
       textEl.textContent = `"${quote}"`;
     }
     containerEl.classList.remove('hidden');
-
-    // Replay entrance animation smoothly
-    containerEl.style.animation = 'none';
-    void containerEl.offsetWidth;
-    containerEl.style.animation = '';
   }
 
   showLobby(coins = 0, currentLevelConfig = null) {
@@ -404,6 +399,7 @@ export class UIManager {
   }
 
   showDuelSetupModal(unlockedLevel = 1, selectedLevelId = 1, onSelectLevel = null) {
+    this.duelSetupOpenedAt = Date.now();
     if (this.lobbyScreen) this.lobbyScreen.classList.add('hidden');
     if (this.lobbySpeechBubble) this.lobbySpeechBubble.classList.add('hidden');
     if (this.duelSetupModal) {
@@ -412,7 +408,8 @@ export class UIManager {
     }
   }
 
-  hideDuelSetupModal() {
+  hideDuelSetupModal(force = false) {
+    if (!force && (Date.now() - (this.duelSetupOpenedAt || 0) < 250)) return;
     if (this.duelSetupModal) {
       this.duelSetupModal.classList.add('hidden');
     }
@@ -455,6 +452,7 @@ export class UIManager {
     this.duelStagesGrid.querySelectorAll('.duel-stage-card.unlocked').forEach(card => {
       const stageId = parseInt(card.dataset.level, 10);
       card.addEventListener('click', (e) => {
+        if (Date.now() - (this.duelSetupOpenedAt || 0) < 250) return;
         if (e && e.stopPropagation) e.stopPropagation();
         this.duelSelectedLevelId = stageId;
         const curStage = LEVELS_CONFIG[stageId] || LEVELS_CONFIG[1];
@@ -469,10 +467,12 @@ export class UIManager {
   }
 
   showLevelsModal() {
+    this.levelsModalOpenedAt = Date.now();
     if (this.levelsModal) this.levelsModal.classList.remove('hidden');
   }
 
-  hideLevelsModal() {
+  hideLevelsModal(force = false) {
+    if (!force && (Date.now() - (this.levelsModalOpenedAt || 0) < 250)) return;
     if (this.levelsModal) this.levelsModal.classList.add('hidden');
   }
 
@@ -485,12 +485,14 @@ export class UIManager {
   }
 
   showAboutModal() {
+    this.aboutModalOpenedAt = Date.now();
     if (this.levelsModal) this.levelsModal.classList.add('hidden');
     if (this.tutorialModal) this.tutorialModal.classList.add('hidden');
     if (this.aboutModal) this.aboutModal.classList.remove('hidden');
   }
 
   hideAboutModal() {
+    if (Date.now() - (this.aboutModalOpenedAt || 0) < 250) return;
     if (this.aboutModal) this.aboutModal.classList.add('hidden');
   }
 
@@ -932,13 +934,13 @@ export class UIManager {
         let lastTrigger = 0;
         const triggerSelect = (e) => {
           const now = Date.now();
+          if (now - (this.levelsModalOpenedAt || 0) < 250) return;
           if (now - lastTrigger < 300) return;
           lastTrigger = now;
           if (e && e.stopPropagation) e.stopPropagation();
           handler(stageId);
         };
         card.addEventListener('click', triggerSelect);
-        card.addEventListener('pointerup', triggerSelect);
       });
     }
   }

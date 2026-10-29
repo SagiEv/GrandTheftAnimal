@@ -11,6 +11,7 @@
  */
 
 import { ANIMAL_TROPHIES, POKER_TABLE_TIERS, getRecommendedTableTier } from './pokerTablesConfig.js';
+import { mobileViewport } from '../core/MobileViewport.js';
 
 export class PokerMatchmakerUI {
   constructor() {
@@ -73,10 +74,11 @@ export class PokerMatchmakerUI {
 
     if (this.enterTableBtn) {
       this.enterTableBtn.addEventListener('click', () => {
+        if (Date.now() - (this.openedAt || 0) < 250) return;
         if (!this.selectedTier || !this.onEnterTableCallback) return;
         const pledgedCopy = { ...this.pledgedAnimals };
         const cashBuyIn = this.selectedCash;
-        this.close();
+        this.close(true);
         this.onEnterTableCallback(this.selectedTier, cashBuyIn, pledgedCopy);
       });
     }
@@ -117,13 +119,19 @@ export class PokerMatchmakerUI {
     this.setupWagerDrawer();
 
     if (this.modal) {
+      this.openedAt = Date.now();
       this.modal.classList.remove('hidden');
+      mobileViewport.setMode('poker-select');
     }
   }
 
-  close() {
+  close(toTable = false) {
+    if (Date.now() - (this.openedAt || 0) < 250) return;
     if (this.modal) {
       this.modal.classList.add('hidden');
+    }
+    if (!toTable) {
+      mobileViewport.setMode('lobby');
     }
   }
 
@@ -208,6 +216,7 @@ export class PokerMatchmakerUI {
 
       if (isAffordable) {
         card.addEventListener('click', () => {
+          if (Date.now() - (this.openedAt || 0) < 250) return;
           this.selectedTier = tier;
           this.renderTables();
           this.setupWagerDrawer();

@@ -1,4 +1,5 @@
 import './style.css';
+import './mobile.css';
 import * as THREE from 'three';
 import { SceneManager } from './core/SceneManager.js';
 import { AudioManager } from './core/AudioManager.js';
@@ -24,10 +25,12 @@ import { ANIMAL_TROPHIES } from './poker/pokerTablesConfig.js';
 // DEV TOOLS: Live Sky & Atmosphere Debugger
 import { DevSkyPanel } from './ui/DevSkyPanel.js';
 import { TutorialModal } from './ui/TutorialModal.js';
+import { mobileViewport } from './core/MobileViewport.js';
 // ============================================================================
 
 class Game {
   constructor() {
+    mobileViewport.setMode('loading');
     this.canvas = document.getElementById('game-canvas');
     this.ui = new UIManager();
     this.audio = new AudioManager();
@@ -156,24 +159,24 @@ class Game {
       }
     });
 
-    // Player 1 controls (WASD / Space)
+    // Player 1 controls (WASD / Space in 1v1 mode)
     this.input.on('p1_left', () => {
-      if (this.state === 'PLAYING') this.player.moveLeft();
+      if (this.state === 'PLAYING' && this.is1v1Mode) this.player.moveLeft();
     });
 
     this.input.on('p1_right', () => {
-      if (this.state === 'PLAYING') this.player.moveRight();
+      if (this.state === 'PLAYING' && this.is1v1Mode) this.player.moveRight();
     });
 
     this.input.on('p1_jump', () => {
-      if (this.state === 'PLAYING') {
+      if (this.state === 'PLAYING' && this.is1v1Mode) {
         const jumped = this.player.jump();
         if (jumped) this.audio.playJump();
       }
     });
 
     this.input.on('p1_slide', () => {
-      if (this.state === 'PLAYING') {
+      if (this.state === 'PLAYING' && this.is1v1Mode) {
         const slid = this.player.slide();
         if (slid) this.audio.playSlide();
       }
@@ -229,6 +232,10 @@ class Game {
   }
 
   setupUIEvents() {
+    const isLobbyTransitioning = () => {
+      return (Date.now() - (this.lobbyEnteredAt || 0)) < 250;
+    };
+
     const bindRobustClick = (el, action, debounceMs = 350) => {
       if (!el) return;
       let lastTrigger = 0;
@@ -236,7 +243,7 @@ class Game {
         const now = Date.now();
         if (now - lastTrigger < debounceMs) return;
         lastTrigger = now;
-        if (e && e.cancelable && e.type !== 'pointerup') {
+        if (e && e.cancelable) {
           e.preventDefault();
         }
         el.classList.add('btn-active-press');
@@ -244,9 +251,14 @@ class Game {
         action(e);
       };
 
+      // Tactile visual feedback on touch/pointer down without firing logic prematurely
+      el.addEventListener('pointerdown', () => {
+        el.classList.add('btn-active-press');
+        setTimeout(() => el.classList.remove('btn-active-press'), 140);
+      });
+
+      // Actions execute exclusively on 'click' to guarantee clean completion of gestures and zero ghost-clicks
       el.addEventListener('click', handler);
-      el.addEventListener('pointerup', handler);
-      el.addEventListener('touchend', handler);
     };
 
     const triggerStartGame = (forceMode = null) => {
@@ -274,12 +286,16 @@ class Game {
         this.audio.init();
         this.audio.playStart();
       });
-      bindRobustClick(this.ui.lobbyPlayBtn, () => triggerStartGame(false), 400);
+      bindRobustClick(this.ui.lobbyPlayBtn, () => {
+        if (isLobbyTransitioning()) return;
+        triggerStartGame(false);
+      }, 400);
     }
 
     // Lobby 1v1 Duel Button: opens Duel Setup modal with stage picker and controls
     if (this.ui.lobby1v1Btn) {
       bindRobustClick(this.ui.lobby1v1Btn, () => {
+        if (isLobbyTransitioning()) return;
         this.executeWithFeedback(this.ui.lobby1v1Btn, 'OPENING 1v1 DUEL SETUP...', () => {
           this.openDuelSetup();
         });
@@ -354,7 +370,7 @@ class Game {
         this.audio.init();
         this.audio.playStart();
         this.switchLevel(selectedId);
-        this.ui.hideLevelsModal();
+        this.ui.hideLevelsModal(true);
         this.startGame();
       });
     };
@@ -366,6 +382,7 @@ class Game {
     const lobbyLevelsBtn = this.ui.lobbyLevelsBtn || document.getElementById('lobby-levels-btn');
     if (lobbyLevelsBtn) {
       bindRobustClick(lobbyLevelsBtn, () => {
+        if (isLobbyTransitioning()) return;
         this.audio.init();
         this.audio.playCoin();
         this.ui.renderLevelsGrid(this.unlockedLevel, this.currentLevelId, handleSelectLevelAndPlay);
@@ -376,6 +393,7 @@ class Game {
     // Lobby Tutorial Button: opens 3D interactive training & guide
     if (this.ui.lobbyTutorialBtn) {
       bindRobustClick(this.ui.lobbyTutorialBtn, () => {
+        if (isLobbyTransitioning()) return;
         this.audio.init();
         this.audio.playCoin();
         this.tutorialModal.open();
@@ -406,9 +424,8 @@ class Game {
 
     [...new Set(pokerButtons)].forEach(btn => {
       bindRobustClick(btn, () => {
-        this.executeWithFeedback(btn, 'OPENING POKER ROOM...', () => {
-          this.openPokerMatchmaker();
-        });
+        if (isLobbyTransitioning()) return;
+        this.openPokerMatchmaker();
       });
     });
 
@@ -432,6 +449,7 @@ class Game {
     const lobbyAboutBtn = this.ui.lobbyAboutBtn || document.getElementById('lobby-about-btn');
     if (lobbyAboutBtn) {
       bindRobustClick(lobbyAboutBtn, () => {
+        if (isLobbyTransitioning()) return;
         this.audio.init();
         this.audio.playCoin();
         this.ui.showAboutModal();
@@ -1046,7 +1064,7 @@ class Game {
       this.audio.init();
       this.audio.playStart();
       this.switchLevel(selectedId);
-      this.ui.hideLevelsModal();
+      this.ui.hideLevelsModal(true);
       this.startGame();
     });
   }
@@ -1062,6 +1080,8 @@ class Game {
   }
 
   enterLobby() {
+    this.lobbyEnteredAt = Date.now();
+    mobileViewport.setMode('lobby');
     this.state = 'LOBBY';
     this.is1v1Mode = false;
     this.resetAllGameplayAbilities();
@@ -1137,6 +1157,7 @@ class Game {
   }
 
   openPokerMatchmaker() {
+    mobileViewport.setMode('poker-select');
     this.audio.init();
     const netWorth = this.bankrollManager.getTotalNetWorth();
     if (netWorth <= 0) {
@@ -1197,6 +1218,7 @@ class Game {
   }
 
   async enterPoker(selectedTier = null, totalStartingChips = null, pledgedAnimals = {}) {
+    mobileViewport.setMode('poker');
     this.state = 'POKER';
     if (this.input) this.input.enabled = false;
     this.audio.playMusic('loading');
@@ -1316,7 +1338,7 @@ class Game {
       this.audio.init();
       this.audio.playStart();
       this.switchLevel(selectedId);
-      this.ui.hideLevelsModal();
+      this.ui.hideLevelsModal(true);
       this.startGame();
     });
     this.ui.showLevelsModal();
@@ -1324,6 +1346,7 @@ class Game {
   }
 
   openDuelSetup() {
+    mobileViewport.setMode('1v1');
     this.audio.init();
     this.audio.playCoin();
     this.state = 'DUEL_SETUP';
@@ -1362,9 +1385,10 @@ class Game {
   }
 
   async startDuelFight() {
+    mobileViewport.setMode('1v1');
     this.audio.init();
     this.audio.playStart();
-    this.ui.hideDuelSetupModal();
+    this.ui.hideDuelSetupModal(true);
 
     // Ensure player2 (Karako) model and animations are fully loaded before jumping into run
     if (this.player2 && !this.player2.modelLoaded) {
@@ -1391,6 +1415,7 @@ class Game {
   }
 
   closeDuelSetup() {
+    mobileViewport.setMode('lobby');
     this.audio.init();
     this.ui.hideDuelSetupModal();
     if (this.lobbyChar2) {
@@ -1410,6 +1435,7 @@ class Game {
     if (is1v1 !== null) {
       this.is1v1Mode = !!is1v1;
     }
+    mobileViewport.setMode(this.is1v1Mode ? '1v1' : 'solo');
     if (this.clock) {
       this.clock.getDelta(); // flush delta timestamp to prevent time jump on retry
     }
@@ -1550,6 +1576,7 @@ class Game {
       this.coins = this.bankrollManager.getCash();
       this.updatePokerBadges();
       this.ui.updateVaultCounters(this.coins, this.bankrollManager.getAnimals());
+      mobileViewport.setMode(this.is1v1Mode ? '1v1' : 'solo');
       this.ui.showGameOver(
         reason,
         this.distance,
@@ -1624,6 +1651,7 @@ class Game {
       const vaultCash = this.bankrollManager.getCash();
       this.updatePokerBadges();
       this.ui.updateVaultCounters(vaultCash, this.bankrollManager.getAnimals());
+      mobileViewport.setMode(this.is1v1Mode ? '1v1' : 'solo');
       this.ui.showVictory(this.distance, runCoins, this.currentLevelConfig, isLastLevel, vaultCash);
     }, 3200);
   }
