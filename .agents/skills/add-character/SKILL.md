@@ -38,6 +38,10 @@ Place all GLB files under `/public/animations/<character_id>/`:
 - `lose.glb` (defeat pose)
 - `lose_1v1.glb` (in-lane loss pose if alive when opponent scores final shot)
 
+Optionally place character voice line SFX under `/public/audio/`:
+- `<character_id>_win.ogg` (victory celebration voice)
+- `<character_id>_lose.ogg` (defeat / obstacle wipeout voice)
+
 ---
 
 ### Step 2: Register in `src/config/charactersConfig.js`

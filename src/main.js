@@ -1540,7 +1540,7 @@ class Game {
     this.state = 'GAMEOVER';
     this.audio.stopMusic();
     this.player.crash(obstacleType, obsZ);
-    this.audio.playCrash();
+    this.audio.playCrash(this.player?.characterId || 'george');
     this.sceneManager.triggerShake(0.5);
 
     // Bank any collected chips into persistent bankroll
@@ -1592,7 +1592,7 @@ class Game {
     if (this.state !== 'PLAYING') return;
     this.state = 'VICTORY';
     this.audio.stopMusic();
-    this.audio.playVictory();
+    this.audio.playVictory(this.player?.characterId || 'george');
     this.sceneManager.triggerShake(0.4);
 
     // Stop runner & switch to stop_run animation
@@ -1663,8 +1663,25 @@ class Game {
     this.resetAllGameplayAbilities();
     this.audio.stopMusic();
 
+    const winnerCharId = (winnerId === 'p2')
+      ? (this.player2?.characterId || 'karako')
+      : (this.player?.characterId || 'george');
+
+    const p1Died = this.player ? this.player.isDead : false;
+    const p2Died = this.player2 ? this.player2.isDead : false;
+    const someoneDied = p1Died || p2Died;
+
     if (winnerId) {
-      this.audio.playVictory();
+      if (someoneDied) {
+        // Give the loser's wipeout defeat voice a moment to register before triumphant celebration
+        setTimeout(() => {
+          if (this.state === 'GAMEOVER' || this.state === 'DUEL_RESULT') {
+            this.audio.playVictory(winnerCharId);
+          }
+        }, 400);
+      } else {
+        this.audio.playVictory(winnerCharId);
+      }
     } else {
       this.audio.playCrash();
     }
@@ -1683,9 +1700,6 @@ class Game {
       if (this.player && !this.player.isDead) this.player.stopRun();
       if (this.player2 && !this.player2.isDead) this.player2.stopRun();
     }
-
-    const p1Died = this.player ? this.player.isDead : false;
-    const p2Died = this.player2 ? this.player2.isDead : false;
 
     // After letting the in-game animation register for a moment, transition to the 3D duel result showcase
     setTimeout(() => {
@@ -1881,16 +1895,18 @@ class Game {
           }
 
           if (this.is1v1Mode) {
-            this.audio.playCrash();
             this.sceneManager.triggerShake(0.35);
             const res = pl.takeDamageOrStumble(obs.type, obs.mesh.position.z);
             const pTag = (pl.id === 'p2') ? 'KARAKO' : 'GEORGE';
             if (res.died) {
+              const charId = pl.characterId || ((pl.id === 'p2') ? 'karako' : 'george');
+              this.audio.playCharacterLose(charId);
               const winnerId = (pl.id === 'p2') ? 'p1' : 'p2';
               const winnerName = (winnerId === 'p2') ? 'KARAKO' : 'GEORGE';
               this.handle1v1DuelOver(winnerId, `${pTag} WIPED OUT! ${winnerName} WINS!`);
               return;
             } else {
+              this.audio.playObstacleSmash();
               this.ui.showToast(`⚠️ ${pTag} HIT OBSTACLE! (${res.remainingHearts}/3 HEARTS)`, 1500);
             }
           } else {

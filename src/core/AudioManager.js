@@ -15,7 +15,9 @@ export class AudioManager {
     this.soundUrls = {
       start: '/audio/start.ogg',
       lose: '/audio/lose.ogg',
-      success: '/audio/success.ogg'
+      success: '/audio/success.ogg',
+      karako_win: '/audio/karako_win.ogg',
+      karako_lose: '/audio/karako_lose.ogg'
     };
 
     // Background Music Tracks
@@ -649,24 +651,44 @@ export class AudioManager {
     this.playOgg('start', 0.95);
   }
 
-  // Play lose sound (lose.ogg) once
+  // Play default lose sound (lose.ogg) once
   playLose() {
     this.playOgg('lose', 0.9);
   }
 
-  // Play win sound (success.ogg) once
+  // Play default win sound (success.ogg) once
   playWin() {
     this.playOgg('success', 0.9);
   }
 
-  // Crash / Game Over: play lose.ogg once
-  playCrash() {
-    this.playLose();
+  // Play character-specific victory sound (defaults to George / success.ogg)
+  playCharacterWin(characterId = 'george') {
+    const key = `${characterId}_win`;
+    if (this.soundUrls[key]) {
+      this.playOgg(key, 0.95);
+    } else {
+      this.playWin();
+    }
   }
 
-  // Victory: play success.ogg once
-  playVictory() {
-    this.playWin();
+  // Play character-specific defeat sound (defaults to George / lose.ogg)
+  playCharacterLose(characterId = 'george') {
+    const key = `${characterId}_lose`;
+    if (this.soundUrls[key]) {
+      this.playOgg(key, 0.95);
+    } else {
+      this.playLose();
+    }
+  }
+
+  // Crash / Game Over: play lose sound (optionally per character)
+  playCrash(characterId = 'george') {
+    this.playCharacterLose(characterId);
+  }
+
+  // Victory: play win sound (optionally per character)
+  playVictory(characterId = 'george') {
+    this.playCharacterWin(characterId);
   }
 
   // Aerial Ring: Futuristic sonic warp whoosh
