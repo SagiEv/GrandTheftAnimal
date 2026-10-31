@@ -67,6 +67,10 @@ export const CHARACTERS = {
       runner: 'run.glb',
       lobby: 'loby.glb'
     },
+    audio: {
+      win: '/audio/valkyrie_win.ogg',
+      lose: '/audio/valkyrie_lose.ogg'
+    },
     animations: {
       run: 'run.glb',
       jump: 'jump.glb',

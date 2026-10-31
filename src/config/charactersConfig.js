@@ -15,6 +15,10 @@ export const CHARACTERS = {
       lobby: 'loby.glb',
       poker: 'sit_poker.glb'
     },
+    audio: {
+      win: '/audio/success.ogg',
+      lose: '/audio/lose.ogg'
+    },
     animations: {
       run: 'run.glb',
       jump: 'jump.glb',
@@ -36,6 +40,10 @@ export const CHARACTERS = {
     id: 'karako',
     name: 'Karako',
     folder: '/animations/karako',
+    audio: {
+      win: '/audio/karako_win.ogg',
+      lose: '/audio/karako_lose.ogg'
+    },
     calibration: {
       runnerScale: 107.0,
       runnerBaseY: 0.02,
@@ -176,3 +184,15 @@ export function getCharacterModelPath(characterId = DEFAULT_CHARACTER_ID, modelT
 export function getCharacterAnimationPath(characterId = DEFAULT_CHARACTER_ID, animationName) {
   return getCharacterAsset(characterId, animationName, 'animation');
 }
+
+/**
+ * Resolves character-specific audio asset path (with fallback to default character)
+ * @param {string} characterId
+ * @param {'win'|'lose'} type
+ * @returns {string}
+ */
+export function getCharacterAudio(characterId = DEFAULT_CHARACTER_ID, type = 'win') {
+  const char = getCharacterConfig(characterId);
+  return char?.audio?.[type] || CHARACTERS[DEFAULT_CHARACTER_ID]?.audio?.[type] || null;
+}
+
