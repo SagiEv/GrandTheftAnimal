@@ -28,6 +28,12 @@ import { TutorialModal } from './ui/TutorialModal.js';
 import { mobileViewport } from './core/MobileViewport.js';
 // ============================================================================
 
+// ============================================================================
+// Vercel Web Analytics
+import { inject } from '@vercel/analytics';
+inject();
+// ============================================================================
+
 class Game {
   constructor() {
     mobileViewport.setMode('loading');
